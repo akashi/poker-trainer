@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline';">
+  <title>コンボ数算出トレーニング</title>
+  <link rel="stylesheet" href="./styles/style.css">
+</head>
+<body>
+  <header>
+    <span id="stats-bar">出題:0問 | 正答:0%</span>
+    <div class="header-links">
+      <a href="./ranges.html">[レンジ表]</a>
+      <a href="./guide.html">[図解]</a>
+      <a href="#reset" id="link-reset">[リセット]</a>
+    </div>
+  </header>
+
+  <section class="filter-bar">
+    <select id="sel-matchup" aria-label="対決シチュエーション">
+      <option value="ALL" selected>全7対決ミックス</option>
+      <option value="UTG_VS_BB">UTG(OR) vs BB(Hero)</option>
+      <option value="UTG_VS_BTN">UTG(OR) vs D(Hero)</option>
+      <option value="BTN_VS_BB">D(OR) vs BB(Hero)</option>
+      <option value="BB_VS_BTN">BB(DEF) vs D(Hero)</option>
+      <option value="BTN_VS_UTG">D(DEF) vs UTG(Hero)</option>
+      <option value="SB_VS_BB">SB(OR) vs BB(Hero)</option>
+      <option value="BB_VS_SB">BB(DEF) vs SB(Hero)</option>
+    </select>
+    <select id="sel-tex" aria-label="ボードテクスチャ">
+      <option value="TEX_01">TEX_01: ドライ</option>
+      <option value="TEX_02">TEX_02: フラッシュ完成</option>
+      <option value="TEX_03">TEX_03: ストレート完成</option>
+      <option value="TEX_04">TEX_04: ペアボード</option>
+      <option value="TEX_05">TEX_05: ドロー全外れ</option>
+      <option value="TEX_06">TEX_06: リバー逆転</option>
+      <option value="TEX_07">TEX_07: 超ウェット</option>
+    </select>
+  </section>
+
+  <main id="trainer-view" class="trainer-main">
+    <div class="board-block">
+      <div class="table-felt">
+        <div class="section-label">RIVER BOARD</div>
+        <div class="cards-row" id="board-cards"></div>
+        <div class="section-label hero-label">HERO HAND (<span id="hero-pos-lbl">BB</span>)</div>
+        <div class="cards-row" id="hero-cards"></div>
+      </div>
+      <div class="info-box">
+        <div class="bet-highlight" id="bet-info">相手ベット: 50% (5.0BB / Pot 10BB)</div>
+        <div class="range-text" id="range-info">Villainレンジ: ノーキャップ実戦抽出</div>
+      </div>
+    </div>
+
+    <div class="bottom-block">
+      <div id="action-area" class="btn-grid">
+        <button type="button" class="btn-call" id="btn-call">CALL</button>
+        <button type="button" class="btn-fold" id="btn-fold">FOLD</button>
+      </div>
+      <div id="result-area" class="result-card hidden">
+        <div id="judge-banner" class="judge-banner">CORRECT</div>
+        <div id="eq-compare" class="eq-line">EQ vs Req_EQ</div>
+        <div class="eq-gauge-wrap">
+          <div id="eq-gauge-fill" class="eq-gauge-fill"></div>
+          <div id="eq-gauge-marker" class="eq-gauge-marker"></div>
+        </div>
+        <div id="combo-detail" class="combo-list"></div>
+        <button type="button" class="btn-next" id="btn-next">NEXT (次の問題)</button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./src/app.mjs"></script>
+</body>
+</html>

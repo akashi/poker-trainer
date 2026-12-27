@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';">
+  <title>コンボ数算出トレーニング | 基準レンジ図鑑</title>
+  <link rel="stylesheet" href="./styles/guide.css">
+  <link rel="stylesheet" href="./styles/ranges.css">
+</head>
+<body>
+  <header>
+    <h1>9-Max 100BB 基準レンジ図鑑</h1>
+    <a href="./index.html">パズルに戻る</a>
+  </header>
+
+  <section class="guide-card">
+    <div class="guide-title">厳選7対決の静的マスターレンジ確認</div>
+    <div class="guide-desc">※COを除外した9-Max 100BB MTT(アンティ有り)基準の不変レンジです。</div>
+    <div class="ctrl-grid" style="grid-template-columns: 1fr;">
+      <div>
+        <label class="ctrl-label" for="sel-range-view">表示するレンジ (ポジション / アクション)</label>
+        <select id="sel-range-view">
+          <option value="UTG_VS_BB:V">UTG (OR - タイト約12%)</option>
+          <option value="BTN_VS_BB:V" selected>BTN / D (OR - ワイド約44%)</option>
+          <option value="SB_VS_BB:V">SB (OR - ブラインド戦約38%)</option>
+          <option value="UTG_VS_BTN:H">BTN / D (CALL vs UTG)</option>
+          <option value="UTG_VS_BB:H">BB (DEF vs UTG)</option>
+          <option value="BTN_VS_BB:H">BB (DEF vs BTN)</option>
+          <option value="SB_VS_BB:H">BB (DEF vs SB)</option>
+        </select>
+      </div>
+    </div>
+    <div id="range-summary" class="formula-tag">100BB:100BB | BTN (OR)</div>
+    <div id="matrix-grid" class="matrix-grid"></div>
+    <textarea id="range-raw-text" rows="3" readonly></textarea>
+  </section>
+
+  <a href="./index.html" class="back-btn">トレーニング画面へ戻る</a>
+  <script type="module" src="./src/ranges_app.mjs"></script>
+</body>
+</html>
