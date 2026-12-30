@@ -4,68 +4,109 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline';">
-  <title>コンボ数算出トレーニング</title>
+  <title>9-Max ストーリー思考トレーニング</title>
   <link rel="stylesheet" href="./styles/style.css">
 </head>
 <body>
   <header>
-    <span id="stats-bar">出題:0問 | 正答:0%</span>
+    <span id="stats-bar" class="stats-badge">出題:0 | 正答:0%</span>
     <div class="header-links">
       <a href="./ranges.html">[レンジ表]</a>
-      <a href="./guide.html">[図解]</a>
+      <a href="./guide.html">[理論辞書]</a>
       <a href="#reset" id="link-reset">[リセット]</a>
     </div>
   </header>
 
-  <section class="filter-bar">
-    <select id="sel-matchup" aria-label="対決シチュエーション">
-      <option value="ALL" selected>全7対決ミックス</option>
-      <option value="UTG_VS_BB">UTG(OR) vs BB(Hero)</option>
-      <option value="UTG_VS_BTN">UTG(OR) vs D(Hero)</option>
-      <option value="BTN_VS_BB">D(OR) vs BB(Hero)</option>
-      <option value="BB_VS_BTN">BB(DEF) vs D(Hero)</option>
-      <option value="BTN_VS_UTG">D(DEF) vs UTG(Hero)</option>
-      <option value="SB_VS_BB">SB(OR) vs BB(Hero)</option>
-      <option value="BB_VS_SB">BB(DEF) vs SB(Hero)</option>
-    </select>
-    <select id="sel-tex" aria-label="ボードテクスチャ">
-      <option value="TEX_01">TEX_01: ドライ</option>
-      <option value="TEX_02">TEX_02: フラッシュ完成</option>
-      <option value="TEX_03">TEX_03: ストレート完成</option>
-      <option value="TEX_04">TEX_04: ペアボード</option>
-      <option value="TEX_05">TEX_05: ドロー全外れ</option>
-      <option value="TEX_06">TEX_06: リバー逆転</option>
-      <option value="TEX_07">TEX_07: 超ウェット</option>
-    </select>
-  </section>
+  <details class="fold-panel" id="filter-panel">
+    <summary class="fold-summary">条件フィルタ (Hero / 相手 / テクスチャ / 相手タイプ)</summary>
+    <div class="filter-grid">
+      <select id="sel-hero" aria-label="Heroポジション">
+        <option value="ALL" selected>Hero: ランダム(9Max)</option>
+        <option value="UTG">Hero: UTG</option>
+        <option value="UTG+1">Hero: UTG+1</option>
+        <option value="UTG+2">Hero: UTG+2</option>
+        <option value="LJ">Hero: LJ</option>
+        <option value="HJ">Hero: HJ</option>
+        <option value="CO">Hero: CO</option>
+        <option value="BTN">Hero: BTN</option>
+        <option value="SB">Hero: SB</option>
+        <option value="BB">Hero: BB</option>
+      </select>
+      <select id="sel-villain" aria-label="相手ポジション">
+        <option value="RANDOM" selected>相手: ランダム(9Max)</option>
+        <option value="UTG">相手: UTG</option>
+        <option value="UTG+1">相手: UTG+1</option>
+        <option value="UTG+2">相手: UTG+2</option>
+        <option value="LJ">相手: LJ</option>
+        <option value="HJ">相手: HJ</option>
+        <option value="CO">相手: CO</option>
+        <option value="BTN">相手: BTN</option>
+        <option value="SB">相手: SB</option>
+        <option value="BB">相手: BB</option>
+      </select>
+      <select id="sel-tex" aria-label="ボードテクスチャ">
+        <option value="ALL" selected>テクスチャ: 全7種ミックス</option>
+        <option value="TEX_01">TEX_01: ドライ</option>
+        <option value="TEX_02">TEX_02: フラッシュ完成</option>
+        <option value="TEX_03">TEX_03: ストレート完成</option>
+        <option value="TEX_04">TEX_04: ペアボード</option>
+        <option value="TEX_05">TEX_05: ドロー全外れ</option>
+        <option value="TEX_06">TEX_06: リバー逆転</option>
+        <option value="TEX_07">TEX_07: 超ウェット</option>
+      </select>
+      <select id="sel-profile" aria-label="相手タイプ(ノードロック)">
+        <option value="GTO_EQ" selected>タイプ: GTO均衡型</option>
+        <option value="NIT_PASSIVE">タイプ: 堅実・ブラフ過少</option>
+        <option value="LAG_AGGRO">タイプ: 攻撃・ブラフ過多</option>
+        <option value="STATION_MERGE">タイプ: コール過多・マージ</option>
+      </select>
+    </div>
+  </details>
 
-  <main id="trainer-view" class="trainer-main">
+  <div class="tourney-bar" id="tourney-info">残り 780人 (ITM 375位) | Avg 44.0BB | SRP</div>
+
+  <main class="trainer-main">
     <div class="board-block">
+      <div class="duel-row">
+        <span class="badge-villain" id="villain-badge">相手: BTN (60.0BB)</span>
+        <span class="badge-profile" id="profile-badge">GTO均衡型</span>
+      </div>
+
+      <details class="fold-panel story-panel" id="story-panel">
+        <summary class="fold-summary story-sum" id="story-summary">ストーリー推移 &amp; 恐怖の対象を見る</summary>
+        <div class="story-body" id="story-body"></div>
+      </details>
+
       <div class="table-felt">
         <div class="section-label">RIVER BOARD</div>
         <div class="cards-row" id="board-cards"></div>
-        <div class="section-label hero-label">HERO HAND (<span id="hero-pos-lbl">BB</span>)</div>
+        <div class="hero-header">
+          <span class="badge-hero" id="hero-badge">自分(Hero): BB (55.0BB)</span>
+        </div>
         <div class="cards-row" id="hero-cards"></div>
       </div>
-      <div class="info-box">
-        <div class="bet-highlight" id="bet-info">相手ベット: 50% (5.0BB / Pot 10BB)</div>
-        <div class="range-text" id="range-info">Villainレンジ: ノーキャップ実戦抽出</div>
-      </div>
+
+      <div class="bet-banner" id="bet-info">相手ベット: 50% (5.0BB / Pot 10BB)</div>
     </div>
 
     <div class="bottom-block">
-      <div id="action-area" class="btn-grid">
-        <button type="button" class="btn-call" id="btn-call">CALL</button>
-        <button type="button" class="btn-fold" id="btn-fold">FOLD</button>
+      <div id="action-area">
+        <div class="btn-grid-3">
+          <button type="button" class="btn-fold" id="btn-fold">FOLD</button>
+          <button type="button" class="btn-call" id="btn-call">CALL</button>
+          <button type="button" class="btn-raise" id="btn-raise-toggle">RAISE</button>
+        </div>
+        <div id="raise-size-row" class="raise-grid hidden">
+          <button type="button" class="btn-rsize" data-rkey="RAISE_2.2X">2.2x</button>
+          <button type="button" class="btn-rsize" data-rkey="RAISE_3.0X">3.0x</button>
+          <button type="button" class="btn-rsize btn-jam" data-rkey="RAISE_ALLIN">ALL-IN</button>
+        </div>
       </div>
+
       <div id="result-area" class="result-card hidden">
         <div id="judge-banner" class="judge-banner">CORRECT</div>
-        <div id="eq-compare" class="eq-line">EQ vs Req_EQ</div>
-        <div class="eq-gauge-wrap">
-          <div id="eq-gauge-fill" class="eq-gauge-fill"></div>
-          <div id="eq-gauge-marker" class="eq-gauge-marker"></div>
-        </div>
-        <div id="combo-detail" class="combo-list"></div>
+        <div id="eq-compare" class="eq-line"></div>
+        <div id="story-verdict" class="verdict-list"></div>
         <button type="button" class="btn-next" id="btn-next">NEXT (次の問題)</button>
       </div>
     </div>

@@ -1,48 +1,51 @@
 # docs/resume_memo.md - 次回開発再開用・継続メモ (引き継ぎ書)
 
-本ファイルは次回スレッド(またはセッション再開時)において、`PRINCIPAL.md` 第1条(メモリ喪失時の事前申告・補充原則)に基づき現在の合意事項・最新コード状態・次回タスクを100%復元するための引き継ぎ書である。
+本ファイルは次回スレッド開始時において、`PRINCIPAL.md` 第1条(メモリ喪失時の事前申告・補充原則)に基づき現在の合意事項・最新コード状態・新Wasmソルバー仕様・次回タスクを100%復元するための引き継ぎ書である。
 
 ---
 
-## 1. 絶対遵守の最上位ルール (PRINCIPAL.md)
+## 1. 絶対遵守の最上位ルール (PRINCIPAL.md 全11条)
 * **第1条 (メモリ喪失時の事前申告・補充原則)**: スレッド切替・コンテキスト圧縮時は推測での編集を一切禁止し、必ず `project_bundle.txt` を読み込んでから作業開始する。
-* **第2条 (単一パイプライン直結 & 手心補正禁止)**: 不変レンジをそのまま計算パイプラインへ入力し、人間による手心 `if` 文・恣意的な係数を書かない。
-* **第3条 (仕様先行 & テストファースト & 回帰テスト徹底)**: 仕様書 -> テストコード -> 本体実装の順を厳守し、バグ修正時は必ず回帰テストを追加する。
+* **第2条 (単一パイプライン直結 & 手心補正禁止)**: 人間による手心 `if` 文・恣意的な勝率補正を禁止し、相手プロファイル・有効スタック・ICM状況はすべて純粋な期待値・ソルバーパイプラインのみで算出する。
+* **第3条 (仕様先行 & テストファースト & 回帰テスト徹底)**: 仕様書 -> テストコード -> 本体実装の順を厳守し、既存テストの合格基準を緩めない。
 * **第4条 (1返信1ファイル全文出力 & 全ファイル150行以内)**: 1返信1ファイルのみ全文出力し、全自作ファイルを150行以内に収める。
+* **第5条 (完全スタンドアロン)**: 外部CDN・外部API通信を一切行わずローカル完結で動作する。
 
 ---
 
-## 2. 現在の完了ステータス (Phase 1 完了・実機確認済み)
-* **アーキテクチャ**: 品質ゲート付き動的バリエーション生成(`src/core/spot_generator.mjs`) + 厳選7対決マスターレンジ(`src/data/preflop_tables.mjs`) + 厳密組み合わせ論(`src/core/combinatorics.mjs`, `equity_calc.mjs`) + Wasm CFRソルバー検証(`src/core/wasm_bridge.mjs`, `combos_1326`) + ゼロスクロール片手UI(`index.html`, `src/app.mjs`, `styles/style.css`)。
-* **全テスト完備 (`node --test tests/*.test.mjs`)**:
-  * `tests/core.test.mjs`: 役判定・組み合わせ論・全7対決x全13ポケットペア(91パターン)ノーキャップ検証(`Regression-05`)。
-  * `tests/generator.test.mjs`: テクスチャ7分類境界・全49通りリスト条件100%厳守(`Regression-01`)・連続20回同一盤面ゼロ(`Regression-02`)。
-  * `tests/wasm_range.test.mjs`: 全169ハンド1対1検証・1326死に札除外・Wasmソルバー検証。
-  * `tests/audit_simulation.test.mjs`: オーバーベット`AA/AK`完全保持(`Regression-03`)・`BB_VS_BTN x TEX_01`空回り解消(`Regression-04`)・245パターン(7対決x7テクスチャx5ベットサイズ)全数監査・Wasm一致検証。
+## 2. 本日の完了ステータス (2026-12-30)
+1. **仕様・テスト設計の刷新 (`docs/phase1_spec.md`, `docs/test_design.md`)**:
+   * **9-Max 全9席ヘッズアップ直接生成**: 席順インデックス(`0:UTG .. 8:BB`)比較による有効36ペア直接生成(マルチウェイ除外)、残り人数・Avg BB連動。
+   * **一貫ストーリー思考(4幕構造) & 4層レンジ分類**: 第1層(ナッツ) / 第2層(強マージナル: `B <= 0.50` のみ含み `B >= 0.75` ポラライズ時は除外) / 第3層(弱マージナル) / 第4層(ゴミ・ミスドロー)。
+   * **相手プロファイル(ノードロック) & 3択判定**: `GTO_EQ`, `NIT_PASSIVE`, `LAG_AGGRO`, `STATION_MERGE` および `FOLD / CALL / RAISE(2.2x / 3.0x / ALL-IN)`。
+   * **高視認性・折りたたみUI**: 最小フォント `14px`、重要数値 `18px+`、高コントラスト色強調、`<details>` 折りたたみによるボード・アクション最大化。
+2. **外部JSONデータ分離 & フロントエンド実装**:
+   * `data/ranges_9max.json` (ノーキャップ全プレミアム完備) + `src/data/preflop_tables.mjs`
+   * `data/spots/tex01_dry.json` .. `tex07_superwet.json` (初期49スポット) + `src/data/spot_loader.mjs`
+   * `src/core/tier_solver.mjs`, `src/data/theory_refs.mjs`, `index.html`, `styles/style.css`, `src/app.mjs`, `ranges.html`, `src/ranges_app.mjs`, `guide.html`
+3. **本物の Discounted CFR Wasm ソルバー (`wasm-postflop` / `solver-st`) ビルド＆配置完了**:
+   * `poker-trainer/vendor/` に `solver.js`, `solver_bg.wasm`, `solver.d.ts`, `solver_bg.wasm.d.ts`, `LICENSE_POSTFLOP_SOLVER` を配置済み(AGPL-3.0)。
 
 ---
 
-## 3. 次回スレッドのタスク: Phase 2 実装 (スタック調整 & 3バケットレンジ)
-
-### 合意済みの設計方針 (動的削り禁止 -> 静的3バケット方式)
-スタック深度によるプリフロップレンジ変化は「100BBからの動的計算削り」を禁止し、以下の**静的3バケットテーブル**として `src/data/preflop_tables.mjs` に定義する。
-1. **`DEEP_100` (60BB .. 100BB+)**: ローポケット(`22+`)・スーテッドコネクタ(`54s+`)フル採用(現行テーブル)。
-2. **`MID_50` (35BB .. 59BB)**: 最下層のローコネクタ・ボトムペアを一部削減、`Axs` ブロッカー維持。
-3. **`SHORT_30` (15BB .. 34BB)**: インプライドオッズ狙いの投機的ハンド(`22-44`, `54s`, `64s`等)を削減、ハイカード・ブロッカー重視へ移行。
-
-### Phase 2 実装順序 (規約第3条厳守: 1返信1ファイル全文・150行以内)
-1. **Step 1 (仕様更新)**: `docs/phase2_spec.md` の更新(静的3バケット定義・UI操作仕様・有効スタックによるオールイン丸め `actual_bet = Math.min(pot * B, effStack)` 明文化)。
-2. **Step 2 (テスト設計 & テストコード)**: `docs/test_design.md` 更新 -> `tests/ranges.test.mjs` 新規作成(3バケット切替検証・オールイン丸めによる `Req_EQ` 低下検証)。
-3. **Step 3 (本体実装)**:
-   * `src/data/preflop_tables.mjs` (`DEEP_100` / `MID_50` / `SHORT_30` 静的テーブル追加)
-   * `src/core/equity_calc.mjs` (有効スタック `effStack` 入力時のオールイン丸め処理統合)
-   * `index.html` / `src/app.mjs` / `styles/style.css` (ゼロスクロールを維持したコンパクトなスタック選択UI追加)
+## 3. 新Wasmソルバー (`vendor/solver.js`) 確定済み I/F 仕様
+* **クラス・主要メソッド**: `GameManager.new()` -> `init(oop_range, ip_range, board, starting_pot, effective_stack, ...)` -> `allocate_memory(false)` -> `solve_step(iter)` -> `finalize()` -> `get_results()`
+* **`get_results()` (`Float64Array`) のメモリレイアウト (確定済み)**:
+  * `N0 = private_cards(0).length / 2`, `N1 = private_cards(1).length / 2`, `cur = current_player() === 'OOP' ? 0 : 1`, `N_cur = cur === 0 ? N0 : N1`, `A = num_actions()`
+  * `[0..2]`: `potOop`, `potIp`, `isEmptyFlag`
+  * 以降順に: `weights[0](N0)`, `weights[1](N1)`, `normWeights[0](N0)`, `normWeights[1](N1)`, `equity[0](N0)`, `equity[1](N1)`, `ev[0](N0)`, `ev[1](N1)`, `eqr[0](N0)`, `eqr[1](N1)`
+  * 末尾2ブロック(非ターミナル・非チャンスノード時): `strategy` (`A * N_cur` 要素: `a * N_cur + i`) -> `expected_values_detail` (`A * N_cur` 要素: `a * N_cur + i` がアクション `a` の厳密EV)
 
 ---
 
-## 4. 次回スレッド開始時の手順 (コピペ用)
+## 4. 次回スレッドのタスク順序 (1返信1ファイル全文・150行以内)
+1. **`src/guide_app.mjs` 新規作成 (約20行)**: `guide.html` の CSP に準拠して `THEORY_REFS` 理論エビデンス辞書を描画する。
+2. **`src/core/wasm_bridge.mjs` 新規Wasmソルバー対応へ全面刷新**: `vendor/solver.js` (`GameManager`) を初期化し、カードID(`0..51`)変換・リバーサブゲーム構築・相手タイプ(ノードロック重み)・Heroコンボの `Fold / Call / Raise` 各EV＆戦略抽出を実装する。
+3. **`tests/wasm_range.test.mjs` 更新 & 全テスト実行**: `node --test tests/*.test.mjs` で全テスト(新ソルバー接続・性能 `< 15ms`・4層・9-Max全9席)のグリーンを確認し、`src/app.mjs` へ統合する。
 
-### Step A: 最新コード一括バンドル生成 (PowerShell)
+---
+
+## 5. 次回スレッド開始時の手順 (コピペ用)
 ```powershell
 $root = (Get-Location).Path
 Get-ChildItem -Recurse -File | Where-Object {
@@ -51,14 +54,8 @@ Get-ChildItem -Recurse -File | Where-Object {
     $_.Name -ne 'project_bundle.txt'
 } | ForEach-Object {
     $rel = $_.FullName.Substring($root.Length + 1).Replace('\', '/')
-    "<FILE path=`"$rel`">"
+    "<FILE path=`"\$rel`">"
     Get-Content $_.FullName -Raw -Encoding UTF8
     "</FILE>`n"
 } | Out-File -FilePath project_bundle.txt -Encoding UTF8
-```
-
-### Step B: AIへの初回プロンプト
-```text
-1. 添付の project_bundle.txt をすべて読み込み、docs/PRINCIPAL.md (全11条) を厳守すること。
-2. docs/resume_memo.md の「3. 次回スレッドのタスク: Phase 2 実装」に従い、Step 1 (docs/phase2_spec.md の更新) から 1返信1ファイル全文出力・150行以内で進めること。
 ```

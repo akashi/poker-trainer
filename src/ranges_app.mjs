@@ -1,4 +1,4 @@
-import { getMatchupRanges, getRangeComboCount } from './data/preflop_tables.mjs';
+import { loadRangesJson, getSeatRange, getRangeComboCount } from './data/preflop_tables.mjs';
 import { buildMatrixCells } from './core/range_matrix.mjs';
 
 function renderMatrixGrid(rangeList) {
@@ -11,21 +11,24 @@ function renderMatrixGrid(rangeList) {
 
 function updateRangeView() {
   const val = document.getElementById('sel-range-view').value;
-  const [matchupKey, side] = val.split(':');
-  const matchup = getMatchupRanges(matchupKey);
-  const rangeList = side === 'H' ? matchup.heroRange : matchup.villainRange;
-  const posLabel = side === 'H' ? `${matchup.heroPos} (Hero)` : `${matchup.villainPos} (Villain)`;
-
+  const [seat, mode] = val.split(':');
+  const rangeList = getSeatRange(seat, mode);
   const combos = getRangeComboCount(rangeList);
   const pct = ((combos / 1326) * 100).toFixed(1);
 
   document.getElementById('range-summary').textContent =
-    `100BB:100BB | ${posLabel} -> ${rangeList.length}ハンド種 / ${combos}コンボ (${pct}%)`;
+    `9-Max 100BB | ${seat} (${mode}) -> ${rangeList.length}ハンド種 / ${combos}コンボ (${pct}%)`;
   document.getElementById('range-raw-text').value = rangeList.join(', ');
   renderMatrixGrid(rangeList);
 }
 
-function initRangesPage() {
+async function initRangesPage() {
+  try {
+    await loadRangesJson('./data/ranges_9max.json');
+  } catch (err) {
+    document.getElementById('range-summary').textContent = `JSON読込エラー: ${err.message}`;
+    return;
+  }
   document.getElementById('sel-range-view').addEventListener('change', updateRangeView);
   updateRangeView();
 }

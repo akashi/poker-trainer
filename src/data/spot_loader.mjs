@@ -1,0 +1,92 @@
+import { SEATS_9MAX } from './preflop_tables.mjs';
+
+export const TEXTURE_FILES = Object.freeze({
+  TEX_01: 'data/spots/tex01_dry.json',
+  TEX_02: 'data/spots/tex02_flush.json',
+  TEX_03: 'data/spots/tex03_straight.json',
+  TEX_04: 'data/spots/tex04_paired.json',
+  TEX_05: 'data/spots/tex05_missed.json',
+  TEX_06: 'data/spots/tex06_overcard.json',
+  TEX_07: 'data/spots/tex07_superwet.json'
+});
+
+export function parseAndValidateSpots(rawList, expectedTex = null) {
+  if (!Array.isArray(rawList) || rawList.length === 0) {
+    throw new Error('Spot JSON must be a non-empty array');
+  }
+  return Object.freeze(rawList.map((item, idx) => {
+    const tex = String(item.texture || expectedTex || 'TEX_01');
+    if (!Array.isArray(item.board) || item.board.length !== 5) {
+      throw new Error(`Invalid board at ${tex}[${idx}]`);
+    }
+    if (!Array.isArray(item.hero) || item.hero.length !== 2) {
+      throw new Error(`Invalid hero hand at ${tex}[${idx}]`);
+    }
+    if (!SEATS_9MAX.includes(item.villainPos) || !SEATS_9MAX.includes(item.heroPos)) {
+      throw new Error(`Invalid 9-Max seat at ${tex}[${idx}]`);
+    }
+    if (!Array.isArray(item.villainRange) || item.villainRange.length === 0) {
+      throw new Error(`Empty villainRange at ${tex}[${idx}]`);
+    }
+    return Object.freeze({
+      id: String(item.id || `${tex}_${idx + 1}`),
+      texture: tex,
+      potType: item.potType === '3BP' ? '3BP' : 'SRP',
+      villainPos: item.villainPos,
+      heroPos: item.heroPos,
+      villainBb: Number(item.villainBb || 50),
+      heroBb: Number(item.heroBb || 50),
+      playersLeft: Number(item.playersLeft || 450),
+      avgBb: Number(item.avgBb || 35),
+      potBb: Number(item.potBb || 10),
+      betRatio: Number(item.betRatio || 0.50),
+      board: Object.freeze([...item.board]),
+      hero: Object.freeze([...item.hero]),
+      streetHistory: Object.freeze(Array.isArray(item.streetHistory) ? [...item.streetHistory] : []),
+      fearTarget: String(item.fearTarget || 'ノーキャップ全セット・完成役残存'),
+      villainRange: Object.freeze([...item.villainRange])
+    });
+  }));
+}
+
+export async function loadAllSpotPools(baseDir = '.') {
+  const all = [];
+  const isNode = typeof process !== 'undefined' && Boolean(process.versions?.node);
+  for (const [tex, relPath] of Object.entries(TEXTURE_FILES)) {
+    let rawJson;
+    if (isNode) {
+      const fs = await import('node:fs');
+      const path = await import('node:path');
+      rawJson = JSON.parse(fs.readFileSync(path.resolve(baseDir, relPath), 'utf8'));
+    } else {
+      const resp = await fetch(`${baseDir}/${relPath}`);
+      if (!resp.ok) throw new Error(`Failed to fetch ${relPath}: ${resp.status}`);
+      rawJson = await resp.json();
+    }
+    all.push(...parseAndValidateSpots(rawJson, tex));
+  }
+  return Object.freeze(all);
+}
+
+export function selectStorySpot(
+  spotPool,
+  { heroPos = 'ALL', villainPos = 'RANDOM', texture = 'ALL', potType = 'ALL', excludeId = '' } = {},
+  rng = Math.random
+) {
+  let candidates = spotPool.filter((s) => s.id !== excludeId);
+  if (candidates.length === 0) candidates = [...spotPool];
+
+  const byTex = texture !== 'ALL' ? candidates.filter((s) => s.texture === texture) : candidates;
+  if (byTex.length > 0) candidates = byTex;
+
+  const byHero = heroPos !== 'ALL' ? candidates.filter((s) => s.heroPos === heroPos) : candidates;
+  if (byHero.length > 0) candidates = byHero;
+
+  const byVillain = villainPos !== 'RANDOM' ? candidates.filter((s) => s.villainPos === villainPos) : candidates;
+  if (byVillain.length > 0) candidates = byVillain;
+
+  const byPot = potType !== 'ALL' ? candidates.filter((s) => s.potType === potType) : candidates;
+  if (byPot.length > 0) candidates = byPot;
+
+  return candidates[Math.floor(rng() * candidates.length)];
+}
