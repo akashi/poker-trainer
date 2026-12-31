@@ -3,83 +3,59 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>コンボ数算出トレーニング | ロジック図解ガイド</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';">
+  <title>ストーリー思考 &amp; 理論エビデンス辞書</title>
   <link rel="stylesheet" href="./styles/guide.css">
 </head>
 <body>
   <header>
-    <h1>3-6-9 &amp; EQ ロジック図解</h1>
+    <h1>4層ストーリー思考 &amp; 理論辞書</h1>
     <a href="./index.html">パズルに戻る</a>
   </header>
 
   <section class="guide-card">
-    <div class="guide-title">1. カードリムーバルと「3・6・9」の正体</div>
-    <div class="guide-desc">1ランクは4枚しかありません。ボードや自分の手札にカードが見えると、組み合わせは自動的に「3・6・9」の塊へ激減します。</div>
+    <div class="guide-title">1. プロの一貫ストーリー思考フロー (4幕構造)</div>
+    <div class="guide-desc">1コンボずつの暗算ではなく、プリフロップからリバーまでの因果関係と4層構造の歪みで決断します。</div>
     <div class="svg-box">
-      <svg viewBox="0 0 360 110">
-        <text x="10" y="18" fill="#94a3b8" font-size="11" font-weight="bold">ポケットペア (例: KK) の残存コンボ変化</text>
-        <rect x="10" y="26" width="105" height="32" rx="6" fill="#16a34a"/>
-        <text x="62" y="46" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">0枚見え -&gt; 6コンボ</text>
-        <rect x="125" y="26" width="105" height="32" rx="6" fill="#d97706"/>
-        <text x="177" y="46" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">1枚見え -&gt; 3コンボ</text>
-        <rect x="240" y="26" width="110" height="32" rx="6" fill="#dc2626"/>
-        <text x="295" y="46" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">2枚見え -&gt; 1コンボ</text>
-
-        <text x="10" y="75" fill="#94a3b8" font-size="11" font-weight="bold">非ペア (例: AK = 2ペア) の残存コンボ変化</text>
-        <rect x="10" y="82" width="165" height="24" rx="5" fill="#0284c7"/>
-        <text x="92" y="98" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">ボードにAとK (各1枚) -&gt; 9コンボ</text>
-        <rect x="185" y="82" width="165" height="24" rx="5" fill="#7c3aed"/>
-        <text x="267" y="98" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">さらに自分の手に1枚 -&gt; 6コンボ</text>
-      </svg>
-    </div>
-    <div class="formula-tag">セット: 原則 3 (手札被り 1) / 2ペア: 原則 9 (手札被り 6)</div>
-  </section>
-
-  <section class="guide-card">
-    <div class="guide-title">2. ポットオッズと必要勝率 (Req_EQ) の面積図</div>
-    <div class="guide-desc">ポット(1)に対し相手がベット(B)を打ち、自分がコール(B)すると、総ポットは「1 + 2B」になります。コール額が総ポットに占める割合が必要勝率です。</div>
-    <div class="svg-box">
-      <svg viewBox="0 0 360 85">
-        <text x="10" y="16" fill="#94a3b8" font-size="11" font-weight="bold">例: ポット 100 に対し 相手ベット 100 (B = 1.00)</text>
-        <rect x="10" y="24" width="113" height="34" fill="#334155" stroke="#0f172a"/>
-        <text x="66" y="45" fill="#f8fafc" font-size="11" font-weight="bold" text-anchor="middle">元ポット (100)</text>
-        <rect x="123" y="24" width="113" height="34" fill="#dc2626" stroke="#0f172a"/>
-        <text x="179" y="45" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">相手ベット (100)</text>
-        <rect x="236" y="24" width="114" height="34" fill="#16a34a" stroke="#0f172a"/>
-        <text x="293" y="45" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">自分コール (100)</text>
-        <text x="180" y="75" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">必要勝率 = 100 / 300 = 33.3% (負け 2 : 勝ち 1)</text>
-      </svg>
-    </div>
-    <div class="formula-tag">Req_EQ = B / (1 + 2B)  |  判定: EQ &gt; Req_EQ -&gt; CALL</div>
-  </section>
-
-  <section class="guide-card">
-    <div class="guide-title">3. ナッツブロッカーが相手のコンボを削る仕組み</div>
-    <div class="guide-desc">フラッシュ完成ボードでナッツスート(As等)を1枚持つと、相手の「AsXs」系フラッシュが物理的に消滅し、負けコンボが激減します。</div>
-    <div class="svg-box">
-      <svg viewBox="0 0 360 76">
-        <text x="10" y="16" fill="#94a3b8" font-size="11">スペード3枚ボードでの相手フラッシュ数</text>
-        <rect x="10" y="24" width="240" height="20" rx="4" fill="#dc2626"/>
-        <text x="256" y="38" fill="#fca5a5" font-size="11" font-weight="bold">Asなし: 6〜8コンボ</text>
-        <rect x="10" y="50" width="110" height="20" rx="4" fill="#16a34a"/>
-        <text x="126" y="64" fill="#4ade80" font-size="11" font-weight="bold">Asあり: 3コンボへ半減!</text>
+      <svg viewBox="0 0 360 115">
+        <rect x="8" y="8" width="344" height="22" rx="5" fill="#1d4ed8"/>
+        <text x="180" y="23" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">第1幕: 配役とポット形成 (9-Max席順 / SRP・3BP / ノーキャップ)</text>
+        <rect x="8" y="36" width="344" height="22" rx="5" fill="#047857"/>
+        <text x="180" y="51" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">第2幕: ボード衝突 &amp; 4層分類 + 相手が怖がるHeroのレンジ</text>
+        <rect x="8" y="64" width="344" height="22" rx="5" fill="#b45309"/>
+        <text x="180" y="79" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">第3幕: ベットサイズ(マージ vs ポラライズ) &amp; 相手タイプ(ノードロック)</text>
+        <rect x="8" y="92" width="344" height="20" rx="5" fill="#7c3aed"/>
+        <text x="180" y="106" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">第4幕: 3択決断 (FOLD / CALL / RAISE[2.2x / 3.0x / ALL-IN])</text>
       </svg>
     </div>
   </section>
 
   <section class="guide-card">
-    <div class="guide-title">4. ポジションとオフスーツ12コンボの爆発力</div>
-    <div class="guide-desc">同じボードでも、相手がUTG(スーテッド中心)かBB(オフスーツ込み)かで、ストレート等のコンボ数は「4コンボ vs 16コンボ」と4倍変わります。</div>
+    <div class="guide-title">2. 相手レンジの4層構造とサイズ別ポラライズ</div>
+    <div class="guide-desc">ベットサイズ B が 0.75 以上になると第2層(シンバリュー)はチェックへ回り、第1層(ナッツ)と第4層(ブラフ)に二極化します。</div>
     <div class="svg-box">
-      <svg viewBox="0 0 360 76">
-        <rect x="10" y="12" width="80" height="22" rx="4" fill="#0284c7"/>
-        <text x="98" y="27" fill="#38bdf8" font-size="11" font-weight="bold">UTG (97sのみ): 4コンボ -&gt; CALL寄り</text>
-        <rect x="10" y="42" width="320" height="22" rx="4" fill="#dc2626"/>
-        <text x="170" y="57" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">BB (97s 4 + 97o 12): 16コンボ -&gt; FOLD反転!</text>
+      <svg viewBox="0 0 360 80">
+        <rect x="8" y="8" width="166" height="64" rx="6" fill="#065f46"/>
+        <text x="91" y="25" fill="#a7f3d0" font-size="11" font-weight="bold" text-anchor="middle">安いベット (B &lt;= 0.50)</text>
+        <text x="91" y="43" fill="#fff" font-size="11" text-anchor="middle">1層(ナッツ) + 2層(強マージ)</text>
+        <text x="91" y="60" fill="#fde047" font-size="11" text-anchor="middle">+ 4層(ブラフ) = マージ構成</text>
+
+        <rect x="186" y="8" width="166" height="64" rx="6" fill="#7f1d1d"/>
+        <text x="269" y="25" fill="#fecaca" font-size="11" font-weight="bold" text-anchor="middle">大ベット (B &gt;= 0.75)</text>
+        <text x="269" y="43" fill="#fff" font-size="11" text-anchor="middle">1層(ナッツ) + 4層(ブラフ)</text>
+        <text x="269" y="60" fill="#fde047" font-size="11" text-anchor="middle">※2層は消滅 = ポラライズ</text>
       </svg>
     </div>
+    <div class="formula-tag">Req_EQ = B / (1 + 2B)  |  Value : Bluff = (1 + B) : B</div>
   </section>
 
-  <a href="./index.html" class="back-btn">脳トレパズルへ戻る</a>
+  <section class="guide-card">
+    <div class="guide-title">3. 理論・数理エビデンス辞書 (設計根拠・参照元)</div>
+    <div class="guide-desc">本アプリのアルゴリズムと数値基準は、以下の現代ポーカー理論・GTO研究に基づいています。</div>
+    <div id="theory-ref-list"></div>
+  </section>
+
+  <a href="./index.html" class="back-btn">トレーニング画面へ戻る</a>
+  <script type="module" src="./src/guide_app.mjs"></script>
 </body>
 </html>
