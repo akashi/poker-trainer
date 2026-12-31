@@ -101,10 +101,8 @@ function handleChoice(userAction) {
 
 async function initApp() {
   try {
-    const rangeUrl = new URL('./data/ranges_9max.json', import.meta.url).href;
-    const rootUrl = new URL('..', import.meta.url).href.replace(/\/$/, '');
-    await loadRangesJson(rangeUrl);
-    spotPool = await loadAllSpotPools(rootUrl);
+    await loadRangesJson('./src/data/ranges_9max.json');
+    spotPool = await loadAllSpotPools('.');
   } catch (err) {
     document.getElementById('tourney-info').textContent = `読込エラー: ${err.message}`;
     return;
