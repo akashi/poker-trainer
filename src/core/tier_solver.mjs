@@ -78,11 +78,15 @@ export function buildNodeLockedBetRange(baseRange, board, betRatio, profileKey =
   const tiers = classifyRangeInto4Tiers(baseRange, board, deadCards);
   const isPolarized = betRatio >= 0.75;
   const weighted = [];
-  for (let i = 0; i < tiers.tier1Nuts.length; i++) weighted.push({ code: tiers.tier1Nuts[i], tier: 1, weight: 1.0 });
-  if (!isPolarized) {
-    for (let i = 0; i < tiers.tier2StrongMarginal.length; i++) weighted.push({ code: tiers.tier2StrongMarginal[i], tier: 2, weight: prof.thinMult });
-  }
-  for (let i = 0; i < tiers.tier4AirBluff.length; i++) weighted.push({ code: tiers.tier4AirBluff[i], tier: 4, weight: prof.bluffMult });
+  const pushItems = (arr, tier, weight) => {
+    for (let i = 0; i < arr.length; i++) {
+      const code = arr[i];
+      weighted.push({ code, c0: code[0] + code[1], c1: code[2] + code[3], tier, weight });
+    }
+  };
+  pushItems(tiers.tier1Nuts, 1, 1.0);
+  if (!isPolarized) pushItems(tiers.tier2StrongMarginal, 2, prof.thinMult);
+  pushItems(tiers.tier4AirBluff, 4, prof.bluffMult);
 
   return Object.freeze({
     isPolarized, profile: prof, tiers, weighted,
@@ -109,8 +113,8 @@ export function evaluateThreeWayActions({
   let winW = 0, loseW = 0, tieW = 0, foldToRaiseW = 0, callRaiseWinW = 0, callRaiseLoseW = 0;
   for (let i = 0; i < locked.weighted.length; i++) {
     const item = locked.weighted[i];
-    sevenBuf[5] = item.code.slice(0, 2);
-    sevenBuf[6] = item.code.slice(2, 4);
+    sevenBuf[5] = item.c0;
+    sevenBuf[6] = item.c1;
     const vScore = evaluateBestSeven(sevenBuf);
     const cmp = heroScore > vScore ? 1 : (heroScore < vScore ? -1 : 0);
     if (cmp > 0) winW += item.weight; else if (cmp < 0) loseW += item.weight; else tieW += item.weight;

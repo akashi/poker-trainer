@@ -108,11 +108,9 @@ async function handleImportJson(e) {
 async function initRangesPage() {
   try {
     await loadRangesJson('./src/data/ranges_9max.json');
-  } catch {
-    try { await loadRangesJson('./data/ranges_9max.json'); } catch (err) {
-      setStatus(`基準JSON読込エラー: ${err.message}`);
-      return;
-    }
+  } catch (err) {
+    setStatus(`基準JSON読込エラー: ${err.message}`);
+    return;
   }
   refreshProfileSelector();
   loadActiveSeatIntoDraft();
@@ -148,4 +146,8 @@ async function initRangesPage() {
   document.getElementById('file-import-json').addEventListener('change', handleImportJson);
 }
 
-window.addEventListener('DOMContentLoaded', initRangesPage);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initRangesPage);
+} else {
+  initRangesPage();
+}

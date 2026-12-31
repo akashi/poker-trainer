@@ -30,4 +30,8 @@ function renderTheoryRefs() {
   }).join('\n');
 }
 
-window.addEventListener('DOMContentLoaded', renderTheoryRefs);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', renderTheoryRefs);
+} else {
+  renderTheoryRefs();
+}

@@ -131,4 +131,8 @@ async function initApp() {
   initWasmSolver().then((ok) => { wasmEnabled = ok; }).catch(() => { wasmEnabled = false; });
 }
 
-window.addEventListener('DOMContentLoaded', initApp);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
