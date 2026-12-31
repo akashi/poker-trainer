@@ -56,22 +56,28 @@ export function parseAndValidateSpots(rawList, expectedTex = null) {
 }
 
 export async function loadAllSpotPools(baseDir = '.') {
-  const all = [];
   const isNode = typeof process !== 'undefined' && Boolean(process.versions?.node);
-  for (const [tex, relPath] of Object.entries(TEXTURE_FILES)) {
-    let rawJson;
-    if (isNode) {
-      const fs = await import('node:fs');
-      const path = await import('node:path');
-      rawJson = JSON.parse(fs.readFileSync(path.resolve(baseDir, relPath), 'utf8'));
-    } else {
+  const entries = Object.entries(TEXTURE_FILES);
+
+  if (isNode) {
+    const fs = await import('node:fs');
+    const path = await import('node:path');
+    const all = [];
+    for (const [tex, relPath] of entries) {
+      const rawJson = JSON.parse(fs.readFileSync(path.resolve(baseDir, relPath), 'utf8'));
+      all.push(...parseAndValidateSpots(rawJson, tex));
+    }
+    return Object.freeze(all);
+  }
+
+  const chunks = await Promise.all(
+    entries.map(async ([tex, relPath]) => {
       const resp = await fetch(`${baseDir}/${relPath}`);
       if (!resp.ok) throw new Error(`Failed to fetch ${relPath}: ${resp.status}`);
-      rawJson = await resp.json();
-    }
-    all.push(...parseAndValidateSpots(rawJson, tex));
-  }
-  return Object.freeze(all);
+      return parseAndValidateSpots(await resp.json(), tex);
+    })
+  );
+  return Object.freeze(chunks.flat());
 }
 
 export function selectStorySpot(

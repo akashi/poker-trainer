@@ -10,6 +10,7 @@ export const NODE_PROFILES = Object.freeze({
 });
 
 const TIER_CACHE = new Map();
+const EVAL_CACHE = new Map();
 
 export function classifyRangeInto4Tiers(rangeList, board, deadCards = []) {
   const cacheKey = `${board.join('')}|${deadCards.join('')}|${rangeList.join(',')}`;
@@ -95,6 +96,10 @@ export function evaluateThreeWayActions({
   board, hero, baseVillainRange, betRatio,
   potBb = 10, effStackBb = 100, profileKey = 'GTO_EQ'
 }) {
+  const eKey = `${board.join('')}|${hero.join('')}|${betRatio}|${potBb}|${effStackBb}|${profileKey}|${baseVillainRange.length}`;
+  const hit = EVAL_CACHE.get(eKey);
+  if (hit) return hit;
+
   const actualBet = Math.min(potBb * betRatio, effStackBb);
   const reqEq = (actualBet / potBb) / (1 + 2 * (actualBet / potBb));
   const locked = buildNodeLockedBetRange(baseVillainRange, board, betRatio, profileKey, hero);
@@ -133,6 +138,9 @@ export function evaluateThreeWayActions({
   let bestAction = 'FOLD';
   if (evs.call > 0 && evs.call >= evs.raise) bestAction = 'CALL';
   else if (evs.raise > 0 && evs.raise > evs.call) bestAction = bestRaiseKey;
-  return Object.freeze({ bestAction, evs, eq, reqEq, actualBet, locked });
-}
 
+  const out = Object.freeze({ bestAction, evs, eq, reqEq, actualBet, locked });
+  if (EVAL_CACHE.size > 256) EVAL_CACHE.clear();
+  EVAL_CACHE.set(eKey, out);
+  return out;
+}
