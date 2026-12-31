@@ -4,22 +4,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';">
-  <title>9-Max 100BB 基準レンジ図鑑</title>
+  <title>9-Max レンジカスタマイズ &amp; プロファイル管理</title>
   <link rel="stylesheet" href="./styles/guide.css">
   <link rel="stylesheet" href="./styles/ranges.css">
 </head>
 <body>
   <header>
-    <h1>9-Max 100BB 基準レンジ図鑑</h1>
+    <h1>レンジカスタマイズ &amp; 切替</h1>
     <a href="./index.html">パズルに戻る</a>
   </header>
 
   <section class="guide-card">
-    <div class="guide-title">9-Max 全9席 ノーキャップ基準レンジ確認</div>
-    <div class="guide-desc">※外部JSON (data/ranges_9max.json) を差し替えることで、コード変更なしにレンジ表を更新できます。</div>
-    <div class="ctrl-grid" style="grid-template-columns: 1fr;">
+    <div class="guide-title">1. アクティブレンジプロファイル切替</div>
+    <div class="ctrl-grid">
       <div>
-        <label class="ctrl-label" for="sel-range-view">表示するレンジ (ポジション / アクション)</label>
+        <label class="ctrl-label" for="sel-profile-list">使用中のプロファイル</label>
+        <select id="sel-profile-list"></select>
+      </div>
+      <div>
+        <label class="ctrl-label" for="sel-range-view">編集対象 (席 / OR・DEF)</label>
         <select id="sel-range-view">
           <option value="UTG:OR" selected>UTG (OR - オープン)</option>
           <option value="UTG+1:OR">UTG+1 (OR - オープン)</option>
@@ -29,20 +32,40 @@
           <option value="CO:OR">CO (OR - オープン)</option>
           <option value="BTN:OR">BTN (OR - オープン)</option>
           <option value="SB:OR">SB (OR - オープン)</option>
-          <option value="UTG+1:DEF">UTG+1 (DEF - ノーキャップ)</option>
-          <option value="UTG+2:DEF">UTG+2 (DEF - ノーキャップ)</option>
-          <option value="LJ:DEF">LJ (DEF - ノーキャップ)</option>
-          <option value="HJ:DEF">HJ (DEF - ノーキャップ)</option>
-          <option value="CO:DEF">CO (DEF - ノーキャップ)</option>
-          <option value="BTN:DEF">BTN (DEF - ノーキャップ)</option>
-          <option value="SB:DEF">SB (DEF - ノーキャップ)</option>
-          <option value="BB:DEF">BB (DEF - ノーキャップ)</option>
+          <option value="UTG+1:DEF">UTG+1 (DEF - ディフェンス)</option>
+          <option value="UTG+2:DEF">UTG+2 (DEF - ディフェンス)</option>
+          <option value="LJ:DEF">LJ (DEF - ディフェンス)</option>
+          <option value="HJ:DEF">HJ (DEF - ディフェンス)</option>
+          <option value="CO:DEF">CO (DEF - ディフェンス)</option>
+          <option value="BTN:DEF">BTN (DEF - ディフェンス)</option>
+          <option value="SB:DEF">SB (DEF - ディフェンス)</option>
+          <option value="BB:DEF">BB (DEF - ディフェンス)</option>
         </select>
       </div>
     </div>
     <div id="range-summary" class="formula-tag">9-Max 100BB | UTG (OR)</div>
+    <div class="guide-desc" style="margin-top:6px;">下の13x13マスをタップしてON/OFF切替できます(デフォルトは保護されます)。</div>
     <div id="matrix-grid" class="matrix-grid"></div>
-    <textarea id="range-raw-text" rows="3" readonly></textarea>
+    <label class="ctrl-label" for="range-raw-text">ハンド表記テキスト (カンマ区切り直接編集可)</label>
+    <textarea id="range-raw-text" rows="3"></textarea>
+  </section>
+
+  <section class="guide-card">
+    <div class="guide-title">2. 別名保存 &amp; JSONファイル入出力</div>
+    <label class="ctrl-label" for="inp-profile-name">保存プロファイル名 (別名で新規保存 / 上書き)</label>
+    <input type="text" id="inp-profile-name" placeholder="例: JOPT_Main_Day2" style="width:100%;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px;font-size:13px;margin-bottom:8px;">
+    <div class="ctrl-grid">
+      <button type="button" id="btn-save-alias" class="apply-btn" style="margin-top:0;padding:10px;font-size:13px;">別名で保存・適用</button>
+      <button type="button" id="btn-delete-profile" class="wasm-btn" style="margin-top:0;padding:10px;font-size:13px;background:#b91c1c;">選択プロファイル削除</button>
+    </div>
+    <div class="ctrl-grid" style="margin-top:8px;">
+      <button type="button" id="btn-export-json" class="wasm-btn" style="margin-top:0;padding:10px;font-size:13px;">JSONファイル保存</button>
+      <label class="wasm-btn" style="margin-top:0;padding:10px;font-size:13px;text-align:center;display:block;">
+        JSONファイル読込
+        <input type="file" id="file-import-json" accept=".json,application/json" style="display:none;">
+      </label>
+    </div>
+    <div id="profile-status" class="status-box">デフォルト設定は保護されています。別名を付けて保存するとリストで切替可能です。</div>
   </section>
 
   <a href="./index.html" class="back-btn">トレーニング画面へ戻る</a>

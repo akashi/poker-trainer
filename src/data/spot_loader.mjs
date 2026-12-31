@@ -1,14 +1,16 @@
 import { SEATS_9MAX } from './preflop_tables.mjs';
 
 export const TEXTURE_FILES = Object.freeze({
-  TEX_01: 'data/spots/tex01_dry.json',
-  TEX_02: 'data/spots/tex02_flush.json',
-  TEX_03: 'data/spots/tex03_straight.json',
-  TEX_04: 'data/spots/tex04_paired.json',
-  TEX_05: 'data/spots/tex05_missed.json',
-  TEX_06: 'data/spots/tex06_overcard.json',
-  TEX_07: 'data/spots/tex07_superwet.json'
+  TEX_01: 'src/data/spots/tex01_dry.json',
+  TEX_02: 'src/data/spots/tex02_flush.json',
+  TEX_03: 'src/data/spots/tex03_straight.json',
+  TEX_04: 'src/data/spots/tex04_paired.json',
+  TEX_05: 'src/data/spots/tex05_missed.json',
+  TEX_06: 'src/data/spots/tex06_overcard.json',
+  TEX_07: 'src/data/spots/tex07_superwet.json'
 });
+
+const VALID_ACTIONS = new Set(['FOLD', 'CALL', 'RAISE_2.2X', 'RAISE_3.0X', 'RAISE_ALLIN']);
 
 export function parseAndValidateSpots(rawList, expectedTex = null) {
   if (!Array.isArray(rawList) || rawList.length === 0) {
@@ -28,6 +30,9 @@ export function parseAndValidateSpots(rawList, expectedTex = null) {
     if (!Array.isArray(item.villainRange) || item.villainRange.length === 0) {
       throw new Error(`Empty villainRange at ${tex}[${idx}]`);
     }
+    const rawSolved = item.solvedAction ? String(item.solvedAction) : '';
+    const solvedAction = VALID_ACTIONS.has(rawSolved) ? rawSolved : '';
+
     return Object.freeze({
       id: String(item.id || `${tex}_${idx + 1}`),
       texture: tex,
@@ -42,6 +47,7 @@ export function parseAndValidateSpots(rawList, expectedTex = null) {
       betRatio: Number(item.betRatio || 0.50),
       board: Object.freeze([...item.board]),
       hero: Object.freeze([...item.hero]),
+      solvedAction,
       streetHistory: Object.freeze(Array.isArray(item.streetHistory) ? [...item.streetHistory] : []),
       fearTarget: String(item.fearTarget || 'ノーキャップ全セット・完成役残存'),
       villainRange: Object.freeze([...item.villainRange])

@@ -1,0 +1,13 @@
+# Context bundle & QA temporary files
+project_bundle.txt
+.qa_backup/
+
+# Node & local environment
+node_modules/
+.env
+*.log
+
+# OS & Editor temporary files
+.DS_Store
+Thumbs.db
+.vscode/

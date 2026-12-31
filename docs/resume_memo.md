@@ -1,51 +1,54 @@
 # docs/resume_memo.md - 次回開発再開用・継続メモ (引き継ぎ書)
 
-本ファイルは次回スレッド開始時において、`PRINCIPAL.md` 第1条(メモリ喪失時の事前申告・補充原則)に基づき現在の合意事項・最新コード状態・新Wasmソルバー仕様・次回タスクを100%復元するための引き継ぎ書である。
+本ファイルは次回スレッド開始時において、`PRINCIPAL.md` 第1条(メモリ喪失時の事前申告・補充原則)に基づき現在の合意事項・最新コード状態・Wasmエンジン仕様・次回タスクを100%復元するための引き継ぎ書である。
 
 ---
 
-## 1. 絶対遵守の最上位ルール (PRINCIPAL.md 全11条)
-* **第1条 (メモリ喪失時の事前申告・補充原則)**: スレッド切替・コンテキスト圧縮時は推測での編集を一切禁止し、必ず `project_bundle.txt` を読み込んでから作業開始する。
-* **第2条 (単一パイプライン直結 & 手心補正禁止)**: 人間による手心 `if` 文・恣意的な勝率補正を禁止し、相手プロファイル・有効スタック・ICM状況はすべて純粋な期待値・ソルバーパイプラインのみで算出する。
-* **第3条 (仕様先行 & テストファースト & 回帰テスト徹底)**: 仕様書 -> テストコード -> 本体実装の順を厳守し、既存テストの合格基準を緩めない。
+## 1. 絶対遵守の最上位ルール (PRINCIPAL.md 全12条)
+* **第1条 (メモリ喪失時の事前申告・補充原則)**: スレッド切替・コンテキスト圧縮時は推測での編集・出力を一切禁止し、必ず最新コード(`project_bundle.txt`)の補充を依頼してから作業開始する。
+* **第2条 (単一パイプライン直結 & 手心補正禁止)**: 人間による手心 `if` 文・恣意的な勝率補正・レンジ無断削除を禁止し、Wasmソルバー出力(`equity`, `evs`, `strategy`)を単一パイプラインで直結する。
+* **第3条 (仕様先行 & テストファースト & 理論事実のOUTPUT検証義務)**: 形式チェックだけでなく、ポーカーのルール(9-Max行動順)・GTO単調性(`NIT < GTO < LAG`)・ハンド強度順(`Set > TopPair > SecondPair > Air`)・ブロッカー優位性をOUTPUTの真実として単体テストで検証する。
 * **第4条 (1返信1ファイル全文出力 & 全ファイル150行以内)**: 1返信1ファイルのみ全文出力し、全自作ファイルを150行以内に収める。
-* **第5条 (完全スタンドアロン)**: 外部CDN・外部API通信を一切行わずローカル完結で動作する。
+* **第12条 (ユーザー負荷最小化 & ラッパー利用監査テスト義務)**: 推測コードでユーザーに何度もコピペさせない(ワンショット完結)。Wasmラッパーの契約遵守(重み `0.0..=1.0`・デッドカード除外・確定解 `+15BB/-5BB/+5BB` 一致)を監査テストで保証する。
 
 ---
 
-## 2. 本日の完了ステータス (2026-12-30)
-1. **仕様・テスト設計の刷新 (`docs/phase1_spec.md`, `docs/test_design.md`)**:
-   * **9-Max 全9席ヘッズアップ直接生成**: 席順インデックス(`0:UTG .. 8:BB`)比較による有効36ペア直接生成(マルチウェイ除外)、残り人数・Avg BB連動。
-   * **一貫ストーリー思考(4幕構造) & 4層レンジ分類**: 第1層(ナッツ) / 第2層(強マージナル: `B <= 0.50` のみ含み `B >= 0.75` ポラライズ時は除外) / 第3層(弱マージナル) / 第4層(ゴミ・ミスドロー)。
-   * **相手プロファイル(ノードロック) & 3択判定**: `GTO_EQ`, `NIT_PASSIVE`, `LAG_AGGRO`, `STATION_MERGE` および `FOLD / CALL / RAISE(2.2x / 3.0x / ALL-IN)`。
-   * **高視認性・折りたたみUI**: 最小フォント `14px`、重要数値 `18px+`、高コントラスト色強調、`<details>` 折りたたみによるボード・アクション最大化。
-2. **外部JSONデータ分離 & フロントエンド実装**:
-   * `data/ranges_9max.json` (ノーキャップ全プレミアム完備) + `src/data/preflop_tables.mjs`
-   * `data/spots/tex01_dry.json` .. `tex07_superwet.json` (初期49スポット) + `src/data/spot_loader.mjs`
-   * `src/core/tier_solver.mjs`, `src/data/theory_refs.mjs`, `index.html`, `styles/style.css`, `src/app.mjs`, `ranges.html`, `src/ranges_app.mjs`, `guide.html`
-3. **本物の Discounted CFR Wasm ソルバー (`wasm-postflop` / `solver-st`) ビルド＆配置完了**:
-   * `poker-trainer/vendor/` に `solver.js`, `solver_bg.wasm`, `solver.d.ts`, `solver_bg.wasm.d.ts`, `LICENSE_POSTFLOP_SOLVER` を配置済み(AGPL-3.0)。
+## 2. 現在の完了ステータス (全30テスト オールグリーン達成)
+* **単体テスト (`node --test tests/*.test.mjs`)**: **7スイート・全30テスト完全パス (`pass 30 / fail 0`, 約220ms)**。
+* **MTT 9-Max 100BB (12.5% BBアンティあり) 標準レンジ (`src/data/ranges_9max.json`)**:
+  * アンティ導入オッズに基づく `OR` / `DEF` 完備、およびカスタムプロファイル保存・切替・JSON入出力(`src/data/preflop_tables.mjs`, `ranges.html`, `src/ranges_app.mjs`)実装済み。
+* **Wasmソルバー統合 & ラッパー監査 (`src/core/wasm_codec.mjs`, `src/core/wasm_bridge.mjs`)**:
+  * `vendor/solver.js` (`GameManager`, Discounted CFR, `iterations = 80`) からエンジン直接出力の `equity` (`res[3 + 3*n0 + 2*nCur + handIdx]`) と全アクションEV(`FOLD`, `CALL`, `RAISE_2.2X`, `RAISE_3.0X`, `RAISE_ALLIN`)を抽出。
+* **ペアボード対応4層分類 & 納得感解説 (`src/core/tier_solver.mjs`, `src/core/verdict_analyzer.mjs`, `src/ui/trainer_view.mjs`)**:
+  * 結果画面に「EV損失(`evLoss`)」「全アクションEV＆均衡頻度比較」「勝てる相手コンボ vs 負ける相手コンボ具体名」「3ステップ日本語思考解説」を表示済み。
+* **50スポットバッチ生成ツール**: `tools/generate_spots.ps1` / `tools/generate_spots.mjs` 完備。
 
 ---
 
-## 3. 新Wasmソルバー (`vendor/solver.js`) 確定済み I/F 仕様
-* **クラス・主要メソッド**: `GameManager.new()` -> `init(oop_range, ip_range, board, starting_pot, effective_stack, ...)` -> `allocate_memory(false)` -> `solve_step(iter)` -> `finalize()` -> `get_results()`
-* **`get_results()` (`Float64Array`) のメモリレイアウト (確定済み)**:
-  * `N0 = private_cards(0).length / 2`, `N1 = private_cards(1).length / 2`, `cur = current_player() === 'OOP' ? 0 : 1`, `N_cur = cur === 0 ? N0 : N1`, `A = num_actions()`
-  * `[0..2]`: `potOop`, `potIp`, `isEmptyFlag`
-  * 以降順に: `weights[0](N0)`, `weights[1](N1)`, `normWeights[0](N0)`, `normWeights[1](N1)`, `equity[0](N0)`, `equity[1](N1)`, `ev[0](N0)`, `ev[1](N1)`, `eqr[0](N0)`, `eqr[1](N1)`
-  * 末尾2ブロック(非ターミナル・非チャンスノード時): `strategy` (`A * N_cur` 要素: `a * N_cur + i`) -> `expected_values_detail` (`A * N_cur` 要素: `a * N_cur + i` がアクション `a` の厳密EV)
+## 3. 次期開発の最優先要件 (ユーザー合意済み仕様)
+
+### 3.1 有効スタック連動の現実的MTTレンジ収縮 (インプライドオッズ反映)
+* 現状の100BB一律の広いレンジでは、インプライドオッズが効く投機的ハンド(ローポケット `22-55`・低位スーテッドコネクター `76s` 以下等)が浅いスタックでも残ってしまうため、**双方のスタックサイズ(`effStackBb = Math.min(heroBb, villainBb)`)に応じた現実的なレンジのぶつかり合い**を実装する。
+  * **ディープ (`60BB+`)**: インプライドオッズ大 -> `22+`, スーテッドコネクター含む広いレンジがぶつかる。
+  * **ミドル (`35-55BB`)**: インプライドオッズ低下 -> 投機的ローコネクター・極小ポケットが削られ、ブロッカー・トップペア重視へ収縮。
+  * **ショート (`15-30BB`)**: インプライドオッズ消滅 -> セットマイン・投機的ドローハンドが除外され、ハイカード・ブロッカー中心のタイトかつ高エクイティなレンジ同士でぶつかる。
+
+### 3.2 スマホ完全ノンスクロール (`100dvh`) x 高密度独自レイアウト
+* スマホ画面で **1ミリもスクロールさせない (`100dvh` 固定)** かつ、トレーニングの納得感を生む圧倒的情報量を両立させる。
+* **問題フェーズ**: ボード5枚・Hero手札(横並び省スペース)・ベット額＆必要勝率(`Req_EQ`)を常時1画面に収め、下部に大型3択ボタン(`FOLD / CALL / RAISE`)を配置。
+* **解説フェーズ (回答後)**: アクションボタン領域を非表示にしてその面積を丸ごと開放し、**親指ワンタップ切替の「3タブ高密度ダッシュボード」** へ切り替える。
+  * **タブ1 [EV比較 & 思考解説]**: 全アクションの `EV` ＆ `均衡頻度%` 比較 ＋ `EV損失` ＋ 3ステップ日本語解説。
+  * **タブ2 [勝敗ハンド & ベット内訳]**: `勝てる相手コンボ` vs `負ける相手コンボ` 具体名 ＋ 相手ベットレンジのナッツ/ブラフ構成比バー。
+  * **タブ3 [相手13x13レンジ図]**: そのスポットの相手到達レンジ169マスをインライン表示(緑マス＝自分が勝っている相手、赤マス＝自分が負けている相手で色分け)。
+
+### 3.3 フォーマット方針 (7MAXは不要)
+* プリフロップのレンジ暗記は他アプリでも学習可能なため、**`7MAX` はスコープから除外(不要)** とする。
+* **`9MAX` / `3MAX(FT)` / `2MAX(FT)`** と **両者スタック調整(`15BB..100BB`)** によるリバー実戦判断に特化する。
 
 ---
 
-## 4. 次回スレッドのタスク順序 (1返信1ファイル全文・150行以内)
-1. **`src/guide_app.mjs` 新規作成 (約20行)**: `guide.html` の CSP に準拠して `THEORY_REFS` 理論エビデンス辞書を描画する。
-2. **`src/core/wasm_bridge.mjs` 新規Wasmソルバー対応へ全面刷新**: `vendor/solver.js` (`GameManager`) を初期化し、カードID(`0..51`)変換・リバーサブゲーム構築・相手タイプ(ノードロック重み)・Heroコンボの `Fold / Call / Raise` 各EV＆戦略抽出を実装する。
-3. **`tests/wasm_range.test.mjs` 更新 & 全テスト実行**: `node --test tests/*.test.mjs` で全テスト(新ソルバー接続・性能 `< 15ms`・4層・9-Max全9席)のグリーンを確認し、`src/app.mjs` へ統合する。
-
----
-
-## 5. 次回スレッド開始時の手順 (コピペ用)
+## 4. 次回スレッド開始時の手順 (PRINCIPAL.md 第1条準拠)
+次回スレッド開始時は、まず以下のPowerShellコマンドで最新の `project_bundle.txt` を生成して貼り付けてから作業を開始すること。
 ```powershell
 $root = (Get-Location).Path
 Get-ChildItem -Recurse -File | Where-Object {
