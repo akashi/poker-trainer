@@ -101,13 +101,14 @@ function handleChoice(userAction) {
 
 async function initApp() {
   try {
-    try { await loadRangesJson('./src/data/ranges_9max.json'); } catch { await loadRangesJson('./data/ranges_9max.json'); }
-    spotPool = await loadAllSpotPools('.');
+    const rangeUrl = new URL('./data/ranges_9max.json', import.meta.url).href;
+    const rootUrl = new URL('..', import.meta.url).href.replace(/\/$/, '');
+    await loadRangesJson(rangeUrl);
+    spotPool = await loadAllSpotPools(rootUrl);
   } catch (err) {
-    document.getElementById('tourney-info').textContent = `データ読込エラー(ローカルHTTPサーバで開いてください): ${err.message}`;
+    document.getElementById('tourney-info').textContent = `読込エラー: ${err.message}`;
     return;
   }
-  try { wasmEnabled = await initWasmSolver(); } catch { wasmEnabled = false; }
 
   for (const id of ['sel-hero', 'sel-villain', 'sel-tex', 'sel-profile']) {
     document.getElementById(id).addEventListener('change', serveNextSpot);
@@ -127,7 +128,9 @@ async function initApp() {
     totalCorrect = 0;
     serveNextSpot();
   });
+
   serveNextSpot();
+  initWasmSolver().then((ok) => { wasmEnabled = ok; }).catch(() => { wasmEnabled = false; });
 }
 
 window.addEventListener('DOMContentLoaded', initApp);
