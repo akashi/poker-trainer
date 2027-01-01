@@ -9,10 +9,10 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 6px 8px;
+  padding: 5px 8px;
   max-width: 500px;
   margin: 0 auto;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 header {
@@ -20,59 +20,59 @@ header {
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid #1e293b;
-  padding-bottom: 4px;
+  padding-bottom: 3px;
 }
 
-.stats-badge { font-size: 14px; font-weight: 800; color: #e2e8f0; }
-.header-links { display: flex; gap: 10px; }
-header a { color: #38bdf8; text-decoration: none; font-weight: 800; font-size: 14px; }
+.stats-badge { font-size: 13px; font-weight: 800; color: #e2e8f0; }
+.header-links { display: flex; gap: 7px; }
+header a { color: #38bdf8; text-decoration: none; font-weight: 800; font-size: 12px; }
 
-.fold-panel { background: #1e293b; border: 1px solid #334155; border-radius: 8px; margin-top: 4px; }
-.fold-summary { padding: 5px 10px; font-size: 13px; font-weight: 800; color: #7dd3fc; cursor: pointer; list-style: none; }
-.filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 0 8px 8px; }
-.filter-grid select { width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 6px; font-size: 13px; font-weight: 700; }
+.fold-panel { background: #1e293b; border: 1px solid #334155; border-radius: 8px; margin-top: 3px; }
+.fold-summary { padding: 4px 8px; font-size: 12px; font-weight: 800; color: #7dd3fc; cursor: pointer; list-style: none; }
+.filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 0 6px 6px; }
+.filter-grid select { width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 5px; font-size: 12px; font-weight: 700; }
 
 .tourney-bar {
   background: #172554;
   border: 1px solid #1d4ed8;
   color: #93c5fd;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   text-align: center;
-  padding: 4px 6px;
+  padding: 3px 6px;
   border-radius: 6px;
-  margin-top: 4px;
+  margin-top: 3px;
 }
 
-.trainer-main { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; margin-top: 4px; }
-.duel-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
-.badge-villain { background: #7f1d1d; border: 1px solid #ef4444; color: #fecaca; padding: 3px 8px; border-radius: 6px; font-size: 14px; font-weight: 900; }
-.badge-profile { background: #4c1d95; border: 1px solid #a855f7; color: #f3e8ff; padding: 3px 8px; border-radius: 6px; font-size: 13px; font-weight: 800; }
+.trainer-main { flex: 1; display: flex; flex-direction: column; justify-content: space-between; min-height: 0; margin-top: 3px; }
+.duel-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+.badge-villain { background: #7f1d1d; border: 1px solid #ef4444; color: #fecaca; padding: 2px 7px; border-radius: 6px; font-size: 13px; font-weight: 900; }
+.badge-profile { background: #4c1d95; border: 1px solid #a855f7; color: #f3e8ff; padding: 2px 7px; border-radius: 6px; font-size: 12px; font-weight: 800; }
 
-.story-panel { margin-bottom: 4px; }
-.story-sum { color: #fde047; font-size: 13px; padding: 4px 10px; }
-.story-body { padding: 6px 10px; font-size: 13px; line-height: 1.4; color: #f1f5f9; border-top: 1px solid #334155; }
+.story-panel { margin-bottom: 3px; }
+.story-sum { color: #fde047; font-size: 12px; padding: 3px 8px; }
+.story-body { padding: 5px 8px; font-size: 12px; line-height: 1.35; color: #f1f5f9; border-top: 1px solid #334155; }
 
-.table-felt { background: #064e3b; border: 2px solid #10b981; border-radius: 12px; padding: 6px; text-align: center; }
-.section-label { font-size: 13px; color: #6ee7b7; letter-spacing: 0.06em; margin-bottom: 3px; font-weight: 900; }
-.hero-header { margin: 6px 0 3px; }
-.badge-hero { background: #065f46; border: 1px solid #34d399; color: #ecfdf5; padding: 2px 10px; border-radius: 6px; font-size: 14px; font-weight: 900; }
+.table-felt { background: #064e3b; border: 2px solid #10b981; border-radius: 10px; padding: 5px; text-align: center; }
+.section-label { font-size: 12px; color: #6ee7b7; letter-spacing: 0.06em; margin-bottom: 2px; font-weight: 900; }
+.hero-header { margin: 5px 0 2px; }
+.badge-hero { background: #065f46; border: 1px solid #34d399; color: #ecfdf5; padding: 2px 8px; border-radius: 6px; font-size: 13px; font-weight: 900; }
 .cards-row { display: flex; justify-content: center; gap: 6px; }
 
 .card {
   background: #ffffff;
-  width: 56px;
-  height: 76px;
-  border-radius: 8px;
+  width: 54px;
+  height: 72px;
+  border-radius: 7px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   line-height: 1.02;
-  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
 }
-.card-rank { font-size: 30px; font-weight: 900; }
-.card-suit { font-size: 24px; line-height: 1; }
+.card-rank { font-size: 28px; font-weight: 900; }
+.card-suit { font-size: 22px; line-height: 1; }
 .card.black { color: #0f172a; }
 .card.red { color: #dc2626; }
 
@@ -80,43 +80,55 @@ header a { color: #38bdf8; text-decoration: none; font-weight: 800; font-size: 1
   background: #451a03;
   border: 2px solid #f59e0b;
   color: #fde047;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 900;
   text-align: center;
-  padding: 5px 6px;
+  padding: 4px 6px;
   border-radius: 8px;
-  margin-top: 5px;
+  margin-top: 4px;
 }
 
-/* 回答後は上部盤面をコンパクト横並びにして解説エリアを画面の約70%に拡大 */
 .trainer-main:has(#result-area:not(.hidden)) .section-label,
 .trainer-main:has(#result-area:not(.hidden)) .story-panel { display: none; }
-.trainer-main:has(#result-area:not(.hidden)) .table-felt { display: flex; align-items: center; justify-content: space-between; padding: 4px 6px; gap: 4px; }
+.trainer-main:has(#result-area:not(.hidden)) .table-felt { display: flex; align-items: center; justify-content: space-between; padding: 3px 6px; gap: 4px; }
 .trainer-main:has(#result-area:not(.hidden)) .hero-header { margin: 0; }
 .trainer-main:has(#result-area:not(.hidden)) .badge-hero { font-size: 11px; padding: 2px 5px; }
 .trainer-main:has(#result-area:not(.hidden)) .cards-row { gap: 3px; }
-.trainer-main:has(#result-area:not(.hidden)) .card { width: 30px; height: 42px; border-radius: 4px; }
-.trainer-main:has(#result-area:not(.hidden)) .card-rank { font-size: 16px; }
-.trainer-main:has(#result-area:not(.hidden)) .card-suit { font-size: 13px; }
-.trainer-main:has(#result-area:not(.hidden)) .bet-banner { font-size: 13px; padding: 3px; margin-top: 3px; }
+.trainer-main:has(#result-area:not(.hidden)) .card { width: 28px; height: 38px; border-radius: 4px; }
+.trainer-main:has(#result-area:not(.hidden)) .card-rank { font-size: 15px; }
+.trainer-main:has(#result-area:not(.hidden)) .card-suit { font-size: 12px; }
+.trainer-main:has(#result-area:not(.hidden)) .bet-banner { font-size: 12px; padding: 2px; margin-top: 3px; }
 
-.bottom-block { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; margin-top: 5px; }
+.bottom-block { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; margin-top: 4px; }
 .btn-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
 .raise-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 6px; }
 
-button { border: none; border-radius: 10px; height: 54px; font-size: 19px; font-weight: 900; color: #ffffff; cursor: pointer; }
+button { border: none; border-radius: 10px; height: 52px; font-size: 18px; font-weight: 900; color: #ffffff; cursor: pointer; }
 button:active { transform: scale(0.98); }
 .btn-fold { background: #dc2626; }
 .btn-call { background: #16a34a; }
 .btn-raise { background: #d97706; }
-.btn-rsize { background: #b45309; height: 44px; font-size: 15px; border: 1px solid #fbbf24; }
+.btn-rsize { background: #b45309; height: 42px; font-size: 14px; border: 1px solid #fbbf24; }
 .btn-jam { background: #991b1b; border-color: #f87171; }
-.btn-next { background: #2563eb; width: 100%; height: 44px; margin-top: 6px; font-size: 17px; flex-shrink: 0; }
+.btn-next { background: #2563eb; width: 100%; height: 40px; margin-top: 4px; font-size: 15px; flex-shrink: 0; }
 
-.result-card { background: #1e293b; border: 1px solid #475569; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; flex: 1; min-height: 0; }
-.judge-banner { font-size: 16px; font-weight: 900; text-align: center; padding: 4px; border-radius: 6px; margin-bottom: 4px; flex-shrink: 0; }
+.result-card { background: #1e293b; border: 1px solid #475569; border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.judge-banner { font-size: 14px; font-weight: 900; text-align: center; padding: 3px; border-radius: 6px; margin-bottom: 3px; flex-shrink: 0; }
 .judge-banner.ok { background: #14532d; color: #4ade80; }
 .judge-banner.ng { background: #7f1d1d; color: #fca5a5; }
-.eq-line { font-size: 14px; font-weight: 900; color: #fde047; text-align: center; margin-bottom: 4px; flex-shrink: 0; }
-.verdict-list { font-size: 13px; color: #f8fafc; line-height: 1.45; flex: 1; overflow-y: auto; min-height: 0; padding-right: 2px; }
+.eq-line { font-size: 12px; font-weight: 900; color: #fde047; text-align: center; margin-bottom: 3px; flex-shrink: 0; }
+
+.tab-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; margin-bottom: 4px; flex-shrink: 0; }
+.tab-btn { height: 30px; font-size: 11px; font-weight: 900; border-radius: 6px; background: #0f172a; color: #94a3b8; border: 1px solid #334155; }
+.tab-btn.active { background: #0284c7; color: #ffffff; border-color: #38bdf8; }
+.verdict-list { font-size: 12px; color: #f8fafc; line-height: 1.4; flex: 1; overflow-y: auto; min-height: 0; }
+
+.inline-mx { display: grid; grid-template-columns: repeat(13, 1fr); gap: 1px; font-size: 8px; text-align: center; }
+.mx-cell { padding: 2px 0; border-radius: 2px; font-weight: 800; }
+.mx-off { background: #0f172a; color: #475569; }
+.mx-win { background: #15803d; color: #ffffff; }
+.mx-lose { background: #b91c1c; color: #ffffff; }
+.mx-mix { background: #b45309; color: #fef08a; }
 .hidden { display: none !important; }
+
+

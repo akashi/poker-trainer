@@ -1,9 +1,11 @@
 import initWasm, { initSync, GameManager } from '../../vendor/solver.js';
+import { evaluateBestSeven } from './hand_eval.mjs';
 import {
   isHeroOop,
   cardToRustId,
   rustIdToCard,
   comboTo1326Index,
+  rangeWeightsTo1326,
   rangeTo1326Weights,
   buildProfileWeighted1326
 } from './wasm_codec.mjs';
@@ -13,6 +15,7 @@ export {
   cardToRustId,
   rustIdToCard,
   comboTo1326Index,
+  rangeWeightsTo1326,
   rangeTo1326Weights,
   buildProfileWeighted1326
 };
@@ -27,8 +30,27 @@ export async function initWasmSolver(wasmBytes = null) {
   return true;
 }
 
+function computeExactEquityFrom1326(board, hero, villainW) {
+  const sevenBuf = [board[0], board[1], board[2], board[3], board[4], hero[0], hero[1]];
+  const heroScore = evaluateBestSeven(sevenBuf);
+  let winW = 0, tieW = 0, totalW = 0;
+  for (let c1 = 0; c1 < 52; c1++) {
+    for (let c2 = c1 + 1; c2 < 52; c2++) {
+      const w = villainW[comboTo1326Index(c1, c2)];
+      if (w <= 0) continue;
+      sevenBuf[5] = rustIdToCard(c1);
+      sevenBuf[6] = rustIdToCard(c2);
+      const vScore = evaluateBestSeven(sevenBuf);
+      totalW += w;
+      if (heroScore > vScore) winW += w;
+      else if (heroScore === vScore) tieW += w;
+    }
+  }
+  return totalW > 0 ? (winW + 0.5 * tieW) / totalW : 0;
+}
+
 export function solveRiverDecisionWithWasm({
-  board, hero, villainRangeList,
+  board, hero, heroPos = 'BB', villainPos = 'BTN', villainRangeList,
   heroRangeList = ['22+', 'A2s+', 'K8s+', 'Q9s+', 'J9s+', 'T9s', 'ATo+', 'KJo+'],
   potBb = 10, betRatio = 0.50, effStackBb = 100, profileKey = 'GTO_EQ', iterations = 80
 }) {
@@ -36,42 +58,53 @@ export function solveRiverDecisionWithWasm({
   const scale = 100;
   const startPot = Math.max(10, Math.round(potBb * scale));
   const effStack = Math.max(20, Math.round(effStackBb * scale));
+  const heroOop = isHeroOop(heroPos, villainPos);
   const betPct = `${Math.max(10, Math.round(betRatio * 100))}%`;
+  const effectiveIters = heroOop && iterations > 0 ? Math.max(iterations, 160) : iterations;
+
   const villainW = buildProfileWeighted1326(villainRangeList, board, betRatio, profileKey, hero);
-  const heroW = rangeTo1326Weights([...heroRangeList, hero[0] + hero[1]], board);
+  const heroW = rangeWeightsTo1326(heroRangeList, board);
+  heroW[comboTo1326Index(cardToRustId(hero[0]), cardToRustId(hero[1]))] = 1.0;
   const boardIds = Uint8Array.from(board.map(cardToRustId));
   const actualBet = Math.min(potBb * betRatio, effStackBb);
 
   if (!villainW.some((w) => w > 0) || !heroW.some((w) => w > 0)) {
-    return Object.freeze({ bestAction: 'FOLD', actions: ['FOLD', 'CALL'], strategy: new Array(1, 0), evs: new Array(0, -actualBet), eq: 0, exploitability: 0 });
+    return Object.freeze({ bestAction: 'FOLD', actions: ['FOLD', 'CALL'], strategy: Array.of(1, 0), evs: Array.of(0, -actualBet), eq: 0, exploitability: 0 });
   }
 
+  const eq = computeExactEquityFrom1326(board, hero, villainW);
+  const oopW = heroOop ? heroW : villainW;
+  const ipW = heroOop ? villainW : heroW;
   const gm = GameManager.new();
   try {
     const err = gm.init(
-      villainW, heroW, boardIds, startPot, effStack, 0.0, 0.0, false,
-      '', '', '', '', '', betPct, '60%, 100%, a', '',
-      '', '', '', '', '', '60%, 100%, a',
+      oopW, ipW, boardIds, startPot, effStack, 0.0, 0.0, false,
+      '', '', '', '', '', heroOop ? '' : betPct, '60%, 100%, a', '',
+      '', '', '', '', heroOop ? betPct : '', '60%, 100%, a',
       0.67, 0.95, 0.0, '', ''
     );
     if (err) throw new Error(`Wasm init error: ${err}`);
     gm.allocate_memory(false);
-    for (let i = 0; i < iterations; i++) gm.solve_step(i);
+    for (let i = 0; i < effectiveIters; i++) gm.solve_step(i);
     gm.finalize();
 
-    gm.apply_history(Uint32Array.from([1]));
+    if (heroOop) {
+      gm.apply_history(Uint32Array.of(0));
+      gm.apply_history(Uint32Array.of(0, 1));
+    } else {
+      gm.apply_history(Uint32Array.of(1));
+    }
 
-    const priv0 = gm.private_cards(0);
-    const priv1 = gm.private_cards(1);
-    const n0 = priv0.length;
-    const nCur = priv1.length;
+    const heroPlayerIdx = heroOop ? 0 : 1;
+    const privHero = gm.private_cards(heroPlayerIdx);
+    const nCur = privHero.length;
     const numAct = gm.num_actions();
     const res = gm.get_results();
 
     const h0 = cardToRustId(hero[0]);
     const h1 = cardToRustId(hero[1]);
     const targetPacked = (Math.max(h0, h1) << 8) | Math.min(h0, h1);
-    const handIdx = priv1.indexOf(targetPacked);
+    const handIdx = privHero.indexOf(targetPacked);
 
     const raiseKeys = ['RAISE_2.2X', 'RAISE_3.0X', 'RAISE_ALLIN'];
     const labels = ['FOLD', 'CALL'];
@@ -79,8 +112,6 @@ export function solveRiverDecisionWithWasm({
 
     const strategy = [];
     const evs = [];
-    const eqOffset = 3 + 3 * n0 + 2 * nCur;
-    const eq = handIdx >= 0 && res.length > eqOffset + handIdx ? res[eqOffset + handIdx] : 0;
     const tailStart = res.length - 2 * numAct * nCur;
     if (handIdx >= 0 && tailStart >= 3 && numAct >= 2) {
       for (let a = 0; a < numAct; a++) {
@@ -92,15 +123,10 @@ export function solveRiverDecisionWithWasm({
 
     let bestIdx = 0;
     for (let a = 1; a < evs.length; a++) if (evs[a] > evs[bestIdx]) bestIdx = a;
-    return Object.freeze({
-      bestAction: labels[bestIdx] || 'FOLD',
-      actions: labels,
-      strategy,
-      evs,
-      eq,
-      exploitability: gm.exploitability() / scale
-    });
+    const exploitability = gm.exploitability() / scale;
+    return Object.freeze({ bestAction: labels[bestIdx] || 'FOLD', actions: labels, strategy, evs, eq, exploitability });
   } finally {
     gm.free();
   }
 }
+

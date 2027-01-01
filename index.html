@@ -3,24 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>9-Max ストーリー思考トレーニング</title>
+  <title>MTT リバーストーリー &amp; 高密度トレーニング</title>
   <link rel="stylesheet" href="./styles/style.css">
 </head>
 <body>
   <header>
     <span id="stats-bar" class="stats-badge">出題:0 | 正答:0%</span>
     <div class="header-links">
-      <a href="./ranges.html">[レンジ表]</a>
-      <a href="./guide.html">[理論辞書]</a>
+      <a href="./tourney.html">[大会設計]</a>
+      <a href="./ranges.html">[レンジ]</a>
+      <a href="./guide.html">[辞書]</a>
       <a href="#reset" id="link-reset">[リセット]</a>
     </div>
   </header>
 
   <details class="fold-panel" id="filter-panel">
-    <summary class="fold-summary">条件フィルタ (Hero / 相手 / テクスチャ / 相手タイプ)</summary>
+    <summary class="fold-summary">条件フィルタ (人数 / Hero / 相手 / テクスチャ / タイプ)</summary>
     <div class="filter-grid">
+      <select id="sel-format" aria-label="テーブル人数">
+        <option value="9MAX" selected>卓: 9-Max</option>
+        <option value="6MAX">卓: 6-Max (セミFT)</option>
+        <option value="3MAX">卓: 3-Max (FT)</option>
+        <option value="2MAX">卓: 2-Max (HU)</option>
+      </select>
+      <select id="sel-profile" aria-label="相手タイプ(ノードロック)">
+        <option value="GTO_EQ" selected>タイプ: GTO均衡型</option>
+        <option value="NIT_PASSIVE">タイプ: 堅実・ブラフ過少</option>
+        <option value="LAG_AGGRO">タイプ: 攻撃・ブラフ過多</option>
+        <option value="STATION_MERGE">タイプ: コール過多・マージ</option>
+      </select>
       <select id="sel-hero" aria-label="Heroポジション">
-        <option value="ALL" selected>Hero: ランダム(9Max)</option>
+        <option value="ALL" selected>Hero: ランダム</option>
         <option value="UTG">Hero: UTG</option>
         <option value="UTG+1">Hero: UTG+1</option>
         <option value="UTG+2">Hero: UTG+2</option>
@@ -32,7 +45,7 @@
         <option value="BB">Hero: BB</option>
       </select>
       <select id="sel-villain" aria-label="相手ポジション">
-        <option value="RANDOM" selected>相手: ランダム(9Max)</option>
+        <option value="RANDOM" selected>相手: ランダム</option>
         <option value="UTG">相手: UTG</option>
         <option value="UTG+1">相手: UTG+1</option>
         <option value="UTG+2">相手: UTG+2</option>
@@ -43,7 +56,7 @@
         <option value="SB">相手: SB</option>
         <option value="BB">相手: BB</option>
       </select>
-      <select id="sel-tex" aria-label="ボードテクスチャ">
+      <select id="sel-tex" aria-label="ボードテクスチャ" style="grid-column: span 2;">
         <option value="ALL" selected>テクスチャ: 全7種ミックス</option>
         <option value="TEX_01">TEX_01: ドライ</option>
         <option value="TEX_02">TEX_02: フラッシュ完成</option>
@@ -53,16 +66,10 @@
         <option value="TEX_06">TEX_06: リバー逆転</option>
         <option value="TEX_07">TEX_07: 超ウェット</option>
       </select>
-      <select id="sel-profile" aria-label="相手タイプ(ノードロック)">
-        <option value="GTO_EQ" selected>タイプ: GTO均衡型</option>
-        <option value="NIT_PASSIVE">タイプ: 堅実・ブラフ過少</option>
-        <option value="LAG_AGGRO">タイプ: 攻撃・ブラフ過多</option>
-        <option value="STATION_MERGE">タイプ: コール過多・マージ</option>
-      </select>
     </div>
   </details>
 
-  <div class="tourney-bar" id="tourney-info">残り 780人 (ITM 375位) | Avg 44.0BB | SRP</div>
+  <div class="tourney-bar" id="tourney-info">残り 384人 (ITM 375位) | Avg 35.0BB | SRP</div>
 
   <main class="trainer-main">
     <div class="board-block">
@@ -105,7 +112,14 @@
       <div id="result-area" class="result-card hidden">
         <div id="judge-banner" class="judge-banner">CORRECT</div>
         <div id="eq-compare" class="eq-line"></div>
-        <div id="story-verdict" class="verdict-list"></div>
+        <div class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="tab-ev">1.EV＆解説</button>
+          <button type="button" class="tab-btn" data-tab="tab-hands">2.勝敗＆内訳</button>
+          <button type="button" class="tab-btn" data-tab="tab-matrix">3.相手13x13図</button>
+        </div>
+        <div id="tab-ev" class="tab-pane verdict-list"></div>
+        <div id="tab-hands" class="tab-pane verdict-list hidden"></div>
+        <div id="tab-matrix" class="tab-pane verdict-list hidden"></div>
         <button type="button" class="btn-next" id="btn-next">NEXT (次の問題)</button>
       </div>
     </div>
@@ -114,3 +128,5 @@
   <script type="module" src="./src/app.mjs"></script>
 </body>
 </html>
+
+

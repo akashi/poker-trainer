@@ -47,39 +47,69 @@ test('Wrapper Usage Audit 1: Input Weights strictly obey Engine [0.0, 1.0] & Dea
   }
 });
 
-test('Wrapper Usage Audit 2: River Decision EV Extraction (+15BB Win / -5BB Lose / +5BB Chop)', async () => {
+test('Wrapper Usage Audit 2: Both OOP & IP Hero Positions Match Exact +15BB / -5BB / +5BB EV', async () => {
   await initWasmSolver(fs.readFileSync(path.resolve('vendor/solver_bg.wasm')));
 
-  // 1. 100% Win: Quad Aces (AdAc) vs [KK] at uniform bet reach (10BB pot + 5BB bet -> +15.0BB)
-  const winRes = solveRiverDecisionWithWasm({
-    board: ['As', 'Ah', 'Kd', '2c', '3s'],
-    hero: ['Ad', 'Ac'],
-    heroRangeList: ['AA'],
-    villainRangeList: ['KK'],
-    potBb: 10, betRatio: 0.50, effStackBb: 50, iterations: 0
-  });
-  assert.ok(Math.abs(winRes.evs[1] - 15.0) < 0.05, `Wrapper EV extraction bug on Win: got ${winRes.evs[1]}`);
-  assert.ok(Math.abs(winRes.eq - 1.0) < 1e-3);
+  for (const [heroPos, villainPos] of [['BB', 'BTN'], ['BTN', 'BB']]) {
+    const winRes = solveRiverDecisionWithWasm({
+      board: ['As', 'Ah', 'Kd', '2c', '3s'],
+      hero: ['Ad', 'Ac'],
+      heroPos, villainPos,
+      heroRangeList: ['AA'],
+      villainRangeList: ['KK'],
+      potBb: 10, betRatio: 0.50, effStackBb: 50, iterations: 0
+    });
+    assert.ok(Math.abs(winRes.evs[1] - 15.0) < 0.05, `${heroPos} vs ${villainPos} Win EV bug: ${winRes.evs[1]}`);
+    assert.ok(Math.abs(winRes.eq - 1.0) < 1e-3);
 
-  // 2. 100% Lose: 76o vs [KK] at uniform bet reach (10BB pot + 5BB bet -> -5.0BB)
-  const loseRes = solveRiverDecisionWithWasm({
-    board: ['As', 'Ah', 'Kd', '2c', '3s'],
-    hero: ['7d', '6c'],
-    heroRangeList: ['76o'],
-    villainRangeList: ['KK'],
-    potBb: 10, betRatio: 0.50, effStackBb: 50, iterations: 0
-  });
-  assert.ok(Math.abs(loseRes.evs[1] - (-5.0)) < 0.05, `Wrapper EV extraction bug on Lose: got ${loseRes.evs[1]}`);
-  assert.ok(Math.abs(loseRes.eq - 0.0) < 1e-3);
+    const loseRes = solveRiverDecisionWithWasm({
+      board: ['As', 'Ah', 'Kd', '2c', '3s'],
+      hero: ['7d', '6c'],
+      heroPos, villainPos,
+      heroRangeList: ['76o'],
+      villainRangeList: ['KK'],
+      potBb: 10, betRatio: 0.50, effStackBb: 50, iterations: 0
+    });
+    assert.ok(Math.abs(loseRes.evs[1] - (-5.0)) < 0.05, `${heroPos} vs ${villainPos} Lose EV bug: ${loseRes.evs[1]}`);
+    assert.ok(Math.abs(loseRes.eq - 0.0) < 1e-3);
 
-  // 3. 100% Chop: AsAh vs AdAc on 2c 6d Th 8s 9c (10BB pot + 5BB bet -> 10BB chop - 5BB call = +5.0BB)
-  const tieRes = solveRiverDecisionWithWasm({
-    board: ['2c', '6d', 'Th', '8s', '9c'],
-    hero: ['As', 'Ah'],
-    heroRangeList: ['AsAh'],
-    villainRangeList: ['AdAc'],
-    potBb: 10, betRatio: 0.50, effStackBb: 50, iterations: 0
-  });
-  assert.ok(Math.abs(tieRes.evs[1] - 5.0) < 0.05, `Wrapper EV extraction bug on Chop: got ${tieRes.evs[1]}`);
-  assert.ok(Math.abs(tieRes.eq - 0.5) < 1e-3);
+    const tieRes = solveRiverDecisionWithWasm({
+      board: ['2c', '6d', 'Th', '8s', '9c'],
+      hero: ['As', 'Ah'],
+      heroPos, villainPos,
+      heroRangeList: ['AsAh'],
+      villainRangeList: ['AdAc'],
+      potBb: 10, betRatio: 0.50, effStackBb: 50, iterations: 0
+    });
+    assert.ok(Math.abs(tieRes.evs[1] - 5.0) < 0.05, `${heroPos} vs ${villainPos} Chop EV bug: ${tieRes.evs[1]}`);
+    assert.ok(Math.abs(tieRes.eq - 0.5) < 1e-3);
+  }
 });
+
+test('Wrapper Usage Audit 3: Block-Bet Counter Fact (8s7s Bluff-Catches on Paired Board, AsKs Raises on Unpaired)', async () => {
+  await initWasmSolver(fs.readFileSync(path.resolve('vendor/solver_bg.wasm')));
+
+  const sbRange = ['JJ', 'TT', '66', '65s', 'AsKs', 'AsQs', 'KsQs', 'Qs9s', '9s8s', 'AhKd', 'AdQh', 'AcQd', 'KhQd'];
+  const hjRange = ['JJ', 'TT', 'AsKs', '8s7s', 'KsQs', 'AhKd', 'AdQh'];
+
+  // 1. Paired 4-flush board (6s 5s 5d Js Ts): 8s7s loses to FH/higher flushes -> CALL (avoid self-value-cut)
+  const midFlushRes = solveRiverDecisionWithWasm({
+    board: ['6s', '5s', '5d', 'Js', 'Ts'],
+    hero: ['8s', '7s'],
+    heroPos: 'HJ', villainPos: 'SB',
+    villainRangeList: sbRange, heroRangeList: hjRange,
+    potBb: 10, betRatio: 0.33, effStackBb: 50, iterations: 80
+  });
+  assert.equal(midFlushRes.bestAction, 'CALL');
+
+  // 2. Unpaired 4-flush board (6s 5s 4d Js Ts): Nut flush AsKs value-raises 33% block bet
+  const nutFlushRes = solveRiverDecisionWithWasm({
+    board: ['6s', '5s', '4d', 'Js', 'Ts'],
+    hero: ['As', 'Ks'],
+    heroPos: 'HJ', villainPos: 'SB',
+    villainRangeList: sbRange, heroRangeList: hjRange,
+    potBb: 10, betRatio: 0.33, effStackBb: 50, iterations: 80
+  });
+  assert.ok(nutFlushRes.bestAction.startsWith('RAISE'), `Expected RAISE with nut flush AsKs, got ${nutFlushRes.bestAction}`);
+});
+

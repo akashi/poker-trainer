@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>9-Max レンジカスタマイズ &amp; プロファイル管理</title>
+  <title>9-Max レンジカスタマイズ &amp; 混合戦略インスペクタ</title>
   <link rel="stylesheet" href="./styles/guide.css">
   <link rel="stylesheet" href="./styles/ranges.css">
 </head>
 <body>
   <header>
-    <h1>レンジカスタマイズ &amp; 切替</h1>
+    <h1>レンジカスタマイズ &amp; 混合戦略</h1>
     <a href="./index.html">パズルに戻る</a>
   </header>
 
   <section class="guide-card">
-    <div class="guide-title">1. アクティブレンジプロファイル切替</div>
+    <div class="guide-title">1. アクティブレンジプロファイル &amp; 行動割合</div>
     <div class="ctrl-grid">
       <div>
         <label class="ctrl-label" for="sel-profile-list">使用中のプロファイル</label>
@@ -43,14 +43,20 @@
       </div>
     </div>
     <div id="range-summary" class="formula-tag">9-Max 100BB | UTG (OR)</div>
-    <div class="guide-desc" style="margin-top:6px;">下の13x13マスをタップしてON/OFF切替できます(デフォルトは保護されます)。</div>
+    <div id="hand-inspector" class="status-box" style="margin-top:6px;">
+      マスをタップ/カーソル合わせで行動内訳(Raise赤 / Jam紫 / Call緑)を表示
+    </div>
     <div id="matrix-grid" class="matrix-grid"></div>
-    <label class="ctrl-label" for="range-raw-text">ハンド表記テキスト (カンマ区切り直接編集可)</label>
-    <textarea id="range-raw-text" rows="3"></textarea>
+    <div class="ctrl-grid" style="grid-template-columns:repeat(4,1fr);gap:4px;">
+      <button type="button" class="wasm-btn btn-mix" data-tup="0,1,0,0" style="margin:0;padding:6px;font-size:11px;background:#dc2626;">Raise 100%</button>
+      <button type="button" class="wasm-btn btn-mix" data-tup="0.15,0.85,0,0" style="margin:0;padding:6px;font-size:11px;background:#b45309;">Call15/R85</button>
+      <button type="button" class="wasm-btn btn-mix" data-tup="1,0,0,0" style="margin:0;padding:6px;font-size:11px;background:#16a34a;">Call 100%</button>
+      <button type="button" class="wasm-btn btn-mix" data-tup="0,0,0,1" style="margin:0;padding:6px;font-size:11px;background:#334155;">Fold 100%</button>
+    </div>
   </section>
 
   <section class="guide-card">
-    <div class="guide-title">2. 別名保存 &amp; JSONファイル入出力</div>
+    <div class="guide-title">2. 別名保存 &amp; 差分オーバーライドJSON入出力</div>
     <label class="ctrl-label" for="inp-profile-name">保存プロファイル名 (別名で新規保存 / 上書き)</label>
     <input type="text" id="inp-profile-name" placeholder="例: JOPT_Main_Day2" style="width:100%;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-radius:8px;padding:8px;font-size:13px;margin-bottom:8px;">
     <div class="ctrl-grid">
@@ -64,10 +70,11 @@
         <input type="file" id="file-import-json" accept=".json,application/json" style="display:none;">
       </label>
     </div>
-    <div id="profile-status" class="status-box">デフォルト設定は保護されています。別名を付けて保存するとリストで切替可能です。</div>
+    <div id="profile-status" class="status-box">デフォルト設定は保護されています。extends差分JSONの読込にも対応。</div>
   </section>
 
   <a href="./index.html" class="back-btn">トレーニング画面へ戻る</a>
   <script type="module" src="./src/ranges_app.mjs"></script>
 </body>
 </html>
+

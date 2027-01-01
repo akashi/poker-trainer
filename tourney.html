@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>トーナメント設計 &amp; データ生成INPUT</title>
+  <link rel="stylesheet" href="./styles/guide.css">
+  <link rel="stylesheet" href="./styles/ranges.css">
+</head>
+<body>
+  <header>
+    <h1>トーナメント設計 &amp; 条件INPUT</h1>
+    <a href="./index.html">パズルに戻る</a>
+  </header>
+
+  <section class="guide-card">
+    <div class="guide-title">1. トーナメント規模 &amp; ストラクチャ・レベル連動</div>
+    <div class="ctrl-grid">
+      <div>
+        <label class="ctrl-label" for="sel-scale">参加規模 (ITM 12.5%)</label>
+        <select id="sel-scale">
+          <option value="MAIN_3000" selected>大型メイン (3,000人)</option>
+          <option value="SIDE_300">通常サイド (300人)</option>
+          <option value="HR_100">ハイローラー (100人)</option>
+        </select>
+      </div>
+      <div>
+        <label class="ctrl-label" for="sel-struct">ストラクチャ種別</label>
+        <select id="sel-struct">
+          <option value="LONG" selected>ロング (45分)</option>
+          <option value="TURBO">ターボ (20分)</option>
+          <option value="HIGH_ROLLER">ハイローラー (40分)</option>
+        </select>
+      </div>
+      <div>
+        <label class="ctrl-label" for="sel-level">進行ブラインドレベル</label>
+        <select id="sel-level"></select>
+      </div>
+      <div>
+        <label class="ctrl-label" for="sel-payout">賞金分配モデル (ICM)</label>
+        <select id="sel-payout">
+          <option value="STANDARD" selected>平均的 (標準MTT)</option>
+          <option value="TOP_HEAVY">トップヘビー (優勝集中)</option>
+          <option value="FLAT">フラット (インマネ厚め)</option>
+        </select>
+      </div>
+    </div>
+    <div id="tourney-calc-summary" class="formula-tag">残り人数 / アベレージBB 計算中...</div>
+  </section>
+
+  <section class="guide-card">
+    <div class="guide-title">2. テーブル人数 &amp; 両者スタック指定 (0.9x等)</div>
+    <div class="ctrl-grid">
+      <div>
+        <label class="ctrl-label" for="sel-format">テーブルフォーマット</label>
+        <select id="sel-format">
+          <option value="9MAX" selected>9-Max (フルリング)</option>
+          <option value="6MAX">6-Max (セミFT基準)</option>
+          <option value="3MAX">3-Max (FTクライマックス)</option>
+          <option value="2MAX">2-Max (ヘッズアップ)</option>
+        </select>
+      </div>
+      <div>
+        <label class="ctrl-label" for="sel-hero-mult">自分(Hero)スタック比</label>
+        <select id="sel-hero-mult">
+          <option value="0.5">0.5x (ショート)</option>
+          <option value="0.9">0.9x (アベ少し不足・苦境)</option>
+          <option value="1.0" selected>1.0x (アベレージ)</option>
+          <option value="1.5">1.5x (ビッグスタック)</option>
+          <option value="2.0">2.0x (チップリーダー)</option>
+        </select>
+      </div>
+      <div>
+        <label class="ctrl-label" for="sel-villain-mult">相手(Villain)スタック比</label>
+        <select id="sel-villain-mult">
+          <option value="0.5">0.5x (ショート)</option>
+          <option value="0.9">0.9x (アベ少し不足)</option>
+          <option value="1.0" selected>1.0x (アベレージ)</option>
+          <option value="1.5">1.5x (カバー圧あり)</option>
+          <option value="2.0">2.0x (巨大スタック)</option>
+        </select>
+      </div>
+      <div>
+        <label class="ctrl-label" for="sel-range-prof">使用レンジプロファイル</label>
+        <select id="sel-range-prof"></select>
+      </div>
+    </div>
+    <div id="stack-calc-summary" class="status-box">有効スタック・カバー関係を確認できます。</div>
+    <button type="button" id="btn-apply-tourney" class="apply-btn">この設計でトレーニング開始</button>
+    <button type="button" id="btn-reset-tourney" class="wasm-btn" style="background:#475569;">デフォルト設定へ戻す</button>
+  </section>
+
+  <script type="module" src="./src/tourney_app.mjs"></script>
+</body>
+</html>
+

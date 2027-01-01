@@ -32,9 +32,19 @@ export function comboTo1326Index(c1, c2) {
   return ((a * (103 - a)) >> 1) + (b - a - 1);
 }
 
-export function rangeTo1326Weights(rangeList, deadCards = []) {
+export function rangeWeightsTo1326(rangeInput, deadCards = []) {
   const weights = new Float32Array(1326);
-  for (const notation of expandRangeSpec(rangeList)) {
+  if (rangeInput instanceof Map) {
+    for (const [notation, w] of rangeInput.entries()) {
+      const clamped = Math.max(0, Math.min(1, Number(w) || 0));
+      if (clamped <= 0) continue;
+      for (const [c1, c2] of expandHandCombos(notation, deadCards)) {
+        weights[comboTo1326Index(cardToRustId(c1), cardToRustId(c2))] = clamped;
+      }
+    }
+    return weights;
+  }
+  for (const notation of expandRangeSpec(rangeInput || [])) {
     for (const [c1, c2] of expandHandCombos(notation, deadCards)) {
       weights[comboTo1326Index(cardToRustId(c1), cardToRustId(c2))] = 1.0;
     }
@@ -42,14 +52,29 @@ export function rangeTo1326Weights(rangeList, deadCards = []) {
   return weights;
 }
 
+export function rangeTo1326Weights(rangeList, deadCards = []) {
+  return rangeWeightsTo1326(rangeList, deadCards);
+}
+
 export function buildProfileWeighted1326(baseRange, board, betRatio, profileKey = 'GTO_EQ', deadCards = []) {
   const prof = NODE_PROFILES[profileKey] || NODE_PROFILES.GTO_EQ;
-  const tiers = classifyRangeInto4Tiers(expandRangeSpec(baseRange), board, deadCards);
+  const isMap = baseRange instanceof Map;
+  const list = isMap ? [...baseRange.keys()] : expandRangeSpec(baseRange);
+  const tiers = classifyRangeInto4Tiers(list, board, deadCards);
   const weights = new Float32Array(1326);
   let maxW = 0;
-  const applyList = (list, w) => {
-    if (w > maxW) maxW = w;
-    for (const code of list) {
+
+  const getBaseW = (code) => {
+    if (!isMap) return 1.0;
+    const r1 = code[0], r2 = code[2];
+    const lbl = r1 === r2 ? r1 + r2 : (RANK_CHARS.indexOf(r1) > RANK_CHARS.indexOf(r2) ? r1 + r2 : r2 + r1) + (code[1] === code[3] ? 's' : 'o');
+    return baseRange.get(lbl) ?? baseRange.get(code) ?? 1.0;
+  };
+
+  const applyList = (arr, mult) => {
+    for (const code of arr) {
+      const w = getBaseW(code) * mult;
+      if (w > maxW) maxW = w;
       const idx = comboTo1326Index(cardToRustId(code.slice(0, 2)), cardToRustId(code.slice(2, 4)));
       weights[idx] = Math.max(weights[idx], w);
     }
@@ -62,19 +87,5 @@ export function buildProfileWeighted1326(baseRange, board, betRatio, profileKey 
     for (let i = 0; i < 1326; i++) weights[i] /= maxW;
   }
   return weights;
-}
-
-export function splitActions(actStr) {
-  return String(actStr || '').split(/[:,/]/).map((s) => s.trim()).filter(Boolean);
-}
-
-export function mapActionLabels(actStr) {
-  return splitActions(actStr).map((s) => {
-    const low = s.toLowerCase();
-    if (low.includes('fold')) return 'FOLD';
-    if (low.includes('call')) return 'CALL';
-    if (low.includes('allin')) return 'RAISE_ALLIN';
-    return /raise|bet/.test(low) ? 'RAISE_2.2X' : 'CALL';
-  });
 }
 
