@@ -73,8 +73,10 @@ header a { color: #38bdf8; text-decoration: none; font-weight: 800; font-size: 1
 }
 .card-rank { font-size: 28px; font-weight: 900; }
 .card-suit { font-size: 22px; line-height: 1; }
-.card.black { color: #0f172a; }
-.card.red { color: #dc2626; }
+.card.black, .card.suit-s { color: #0f172a; }
+.card.red, .card.suit-h { color: #dc2626; }
+.card.suit-d { color: #2563eb; }
+.card.suit-c { color: #15803d; }
 
 .bet-banner {
   background: #451a03;
@@ -130,5 +132,3 @@ button:active { transform: scale(0.98); }
 .mx-lose { background: #b91c1c; color: #ffffff; }
 .mx-mix { background: #b45309; color: #fef08a; }
 .hidden { display: none !important; }
-
-

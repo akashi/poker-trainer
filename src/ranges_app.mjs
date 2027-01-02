@@ -20,6 +20,11 @@ function setStatus(msg) {
   document.getElementById('profile-status').textContent = msg;
 }
 
+function getSelectedStackBb() {
+  const el = document.getElementById('sel-range-stack');
+  return el ? Number(el.value) || 100 : 100;
+}
+
 function updateInspector(hand) {
   selectedHand = hand;
   const st = draftMap.get(hand) || { call: 0, raise: 0, jam: 0, fold: 1 };
@@ -42,11 +47,12 @@ function refreshProfileSelector() {
 
 function renderDraftView() {
   const [seat, mode] = document.getElementById('sel-range-view').value.split(':');
+  const stackBb = getSelectedStackBb();
   const list = [...draftMap.keys()];
   const combos = getRangeComboCount(list);
   const pct = ((combos / 1326) * 100).toFixed(1);
   document.getElementById('range-summary').textContent =
-    `${seat} (${mode}) -> ${list.length}ハンド種 / 参加上限 ${combos}コンボ (${pct}%)`;
+    `${seat} (${mode} / ${stackBb}BB) -> ${list.length}ハンド種 / 上限 ${combos}コンボ (${pct}%)`;
 
   const cells = buildStrategyMatrixCells(draftMap);
   document.getElementById('matrix-grid').innerHTML = cells
@@ -57,7 +63,8 @@ function renderDraftView() {
 
 function loadActiveSeatIntoDraft() {
   const [seat, mode] = document.getElementById('sel-range-view').value.split(':');
-  draftMap = new Map(getSeatStrategyMap(seat, mode));
+  const stackBb = getSelectedStackBb();
+  draftMap = new Map(getSeatStrategyMap(seat, mode, stackBb));
   renderDraftView();
 }
 
@@ -125,6 +132,7 @@ async function initRangesPage() {
     setStatus('プロファイルを切り替えました(デフォルト設定は保持されています)。');
   });
   document.getElementById('sel-range-view').addEventListener('change', loadActiveSeatIntoDraft);
+  document.getElementById('sel-range-stack').addEventListener('change', loadActiveSeatIntoDraft);
   const grid = document.getElementById('matrix-grid');
   grid.addEventListener('mouseover', (e) => { const c = e.target.closest('[data-hand]'); if (c) updateInspector(c.dataset.hand); });
   grid.addEventListener('click', (e) => { const c = e.target.closest('[data-hand]'); if (c) updateInspector(c.dataset.hand); });
@@ -150,4 +158,3 @@ async function initRangesPage() {
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initRangesPage);
 else initRangesPage();
-

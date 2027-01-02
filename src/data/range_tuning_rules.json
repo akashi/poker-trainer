@@ -1,0 +1,26 @@
+{
+  "meta": {
+    "description": "Data-driven GTO Wizard 9-Max MTT 100BB (12.5% BB Ante) range tuning rules",
+    "protectedHands": ["AA", "KK", "QQ", "JJ", "22", "AKs", "AKo", "A5s", "KQs", "76s"]
+  },
+  "OR": {
+    "UTG":   { "minPair": 6, "minSuitedHi": 10, "minOffsuitHi": 13, "raiseScale": 0.72 },
+    "UTG+1": { "minPair": 5, "minSuitedHi": 9,  "minOffsuitHi": 13, "raiseScale": 0.84 },
+    "UTG+2": { "minPair": 4, "minSuitedHi": 8,  "minOffsuitHi": 12, "raiseScale": 0.86 },
+    "LJ":    { "minPair": 2, "minSuitedHi": 6,  "minOffsuitHi": 12, "raiseScale": 0.88 },
+    "HJ":    { "minPair": 2, "minSuitedHi": 5,  "minOffsuitHi": 11, "raiseScale": 0.90 },
+    "CO":    { "minPair": 2, "minSuitedHi": 4,  "minOffsuitHi": 10, "raiseScale": 0.88 },
+    "BTN":   { "minPair": 2, "minSuitedHi": 2,  "minOffsuitHi": 8,  "raiseScale": 0.82 },
+    "SB":    { "minPair": 2, "minSuitedHi": 3,  "minOffsuitHi": 9,  "raiseScale": 0.78 }
+  },
+  "DEF": {
+    "UTG+1": { "callScale": 0.16, "raiseScale": 0.85, "minPair": 7, "minSuitedHi": 10, "minOffsuitHi": 14 },
+    "UTG+2": { "callScale": 0.16, "raiseScale": 0.85, "minPair": 7, "minSuitedHi": 10, "minOffsuitHi": 14 },
+    "LJ":    { "callScale": 0.16, "raiseScale": 0.88, "minPair": 6, "minSuitedHi": 9,  "minOffsuitHi": 13 },
+    "HJ":    { "callScale": 0.15, "raiseScale": 0.90, "minPair": 6, "minSuitedHi": 9,  "minOffsuitHi": 13 },
+    "CO":    { "callScale": 0.15, "raiseScale": 0.92, "minPair": 5, "minSuitedHi": 8,  "minOffsuitHi": 12 },
+    "BTN":   { "callScale": 0.78, "raiseScale": 0.85, "minPair": 2, "minSuitedHi": 7,  "minOffsuitHi": 14 },
+    "SB":    { "callScale": 0.16, "raiseScale": 0.95, "minPair": 6, "minSuitedHi": 8,  "minOffsuitHi": 13 },
+    "BB":    { "callScale": 0.72, "raiseScale": 1.00, "minPair": 2, "minSuitedHi": 2,  "minOffsuitHi": 8 }
+  }
+}

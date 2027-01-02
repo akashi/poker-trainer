@@ -72,7 +72,7 @@ export function solveRiverDecisionWithWasm({
     return Object.freeze({ bestAction: 'FOLD', actions: ['FOLD', 'CALL'], strategy: Array.of(1, 0), evs: Array.of(0, -actualBet), eq: 0, exploitability: 0 });
   }
 
-  const eq = computeExactEquityFrom1326(board, hero, villainW);
+  const rawRangeEq = computeExactEquityFrom1326(board, hero, villainW);
   const oopW = heroOop ? heroW : villainW;
   const ipW = heroOop ? villainW : heroW;
   const gm = GameManager.new();
@@ -121,6 +121,12 @@ export function solveRiverDecisionWithWasm({
       }
     }
 
+    let eq = rawRangeEq;
+    if (evs.length >= 2 && Number.isFinite(evs[1])) {
+      const denom = potBb + 2 * actualBet;
+      eq = denom > 0 ? Math.max(0, Math.min(1, (evs[1] + actualBet) / denom)) : rawRangeEq;
+    }
+
     let bestIdx = 0;
     for (let a = 1; a < evs.length; a++) if (evs[a] > evs[bestIdx]) bestIdx = a;
     const exploitability = gm.exploitability() / scale;
@@ -129,4 +135,3 @@ export function solveRiverDecisionWithWasm({
     gm.free();
   }
 }
-

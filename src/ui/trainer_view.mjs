@@ -12,8 +12,8 @@ const ACT_NAME = {
 
 export function renderCardsHtml(cards) {
   return cards.map((c) => {
-    const isRed = c[1] === 'h' || c[1] === 'd';
-    return `<span class="card ${isRed ? 'red' : 'black'}"><span class="card-rank">${c[0]}</span><span class="card-suit">${SUIT_ICON[c[1]]}</span></span>`;
+    const suit = c[1];
+    return `<span class="card suit-${suit}"><span class="card-rank">${c[0]}</span><span class="card-suit">${SUIT_ICON[suit]}</span></span>`;
   }).join('');
 }
 
@@ -74,11 +74,8 @@ function formatActionBreakdown(actionList) {
 
 function renderInlineMatrix(matrix169 = []) {
   return `<div class="inline-mx">${matrix169.map((c) => {
-    let cls = 'mx-off';
-    if (c.winCount > 0 && c.loseCount > 0) cls = 'mx-mix';
-    else if (c.winCount > 0) cls = 'mx-win';
-    else if (c.loseCount > 0) cls = 'mx-lose';
-    return `<div class="mx-cell ${cls}">${c.label}</div>`;
+    const tip = `${c.label}: 勝${c.winCount} / 分${c.tieCount} / 負${c.loseCount}`;
+    return `<div class="mx-cell" style="${c.bgStyle}" title="${tip}">${c.label}</div>`;
   }).join('')}</div>`;
 }
 
@@ -108,7 +105,7 @@ export function renderVerdictView({ isCorrect, bestAction, reqEq, icmInfo, eq, e
   ].join('');
 
   document.getElementById('tab-matrix').innerHTML = [
-    `<div style="font-size:10px;color:#94a3b8;margin-bottom:2px;">緑:勝てる相手(${analysis.winCombos}) / 赤:負ける相手(${analysis.loseCombos}) / 黄:混在</div>`,
+    `<div style="font-size:10px;color:#94a3b8;margin-bottom:2px;">緑:勝てる割合(${analysis.winCombos}) / 黄:引分(${analysis.tieCombos}) / 赤:負ける割合(${analysis.loseCombos})</div>`,
     renderInlineMatrix(analysis.matrix169)
   ].join('');
 
@@ -116,4 +113,3 @@ export function renderVerdictView({ isCorrect, bestAction, reqEq, icmInfo, eq, e
   document.getElementById('action-area').classList.add('hidden');
   document.getElementById('result-area').classList.remove('hidden');
 }
-

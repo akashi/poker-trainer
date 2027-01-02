@@ -1,4 +1,4 @@
-# docs/test_design.md - テスト設計書 (Wasm OOP/IP完全正常化 & 混合戦略網羅版)
+# docs/test_design.md - テスト設計書 (Wasm OOP/IP完全正常化 & 混合戦略・スタック収縮・全16レンジ正統版)
 
 本ファイルは最上位規約 `PRINCIPAL.md` (特に第2条: 手心補正禁止、第3条: テストファースト & 理論事実のOUTPUT検証義務) に基づき、全モジュールの品質保証基準と網羅テストを定義する。
 
@@ -38,5 +38,21 @@
   * `src/data/ranges/` 配下の全16ファイル(`or_*.json`, `def_*.json`)が150行以内でロードされ、全9席(`OR` / `DEF`)の全個別ハンドについて4アクション割合の和が `1.0` に一致すること。
 * **JSONオーバーライド (`extends`) 継承の厳密性**:
   * `"extends": "9MAX_100BB"` を持つ差分JSONをインポート/適用した際、指定したハンドのタプルのみが上書きされ、未記載ハンドは親レンジの値を無損失で継承し、親レンジ本体は破壊されないこと。
-* **実戦ボード検証 (`Jh Tc 9s 7d 2d`, Hero `Qc8c` vs BTN DEF)**:
-  * BTNの `call` 割合のみを抽出した現実的なSRP到達レンジに対し、Wasmソルバー上の `RAISE` EVが `CALL` EVを上回ることをアサートする。
+
+---
+
+## 5. 有効スタック収縮 & 統合UI・13x13視覚統一・レンジ表スタック確認テスト
+* **GTO Wizard 9-Max UTG & 有効スタック連動MTTレンジ収縮 (`tests/stack_shrink.test.mjs`)**:
+  * `100BB -> 45BB -> 25BB` で参加コンボ重みが単調減少し、`22-55` のコールおよび `25BB` ショート帯の `OR` ローポケット(`22-55`)・低位SC(`76s`以下)が除外(`0`)される一方、`AA/KK` トラップコール(`>= 15%`)および `SB` リンプ戦略が保護されることをアサートする。
+* **データ駆動コントローラー契約 (`tests/data_driven_ui.test.mjs`)**:
+  * `index.html` の全 `data-cmd` 属性が `app.mjs` の `COMMANDS` と一致し、`app.mjs` が `<= 95` 行に収まっていることを検証する。
+* **統合設定・4色デッキ・13x13比率グラデーション・レンジ表スタック切替 (`tests/unified_settings.test.mjs`)**:
+  * `index.html` の統合設定8項目(`sel-stack`, `sel-stage`, `sel-range-prof` 含む)、4色デッキ(`suit-s/h/d/c`)、`buildVerdictMatrix` の比率 `linear-gradient` 生成、および `ranges.html` の `sel-range-stack` (`100 / 45 / 25`) と `ranges_app.mjs` のスタック連動描画を検証する。
+
+---
+
+## 6. GTO Wizard 9-Max MTT 100BB 全16レンジ正統性テスト (`tests/gtow_ranges.test.mjs`)
+* **全席オープン参加率の単調増加 (`UTG < UTG+1 < UTG+2 < LJ < HJ < CO < BTN`)**:
+  * 1326コンボに対する実効参加率(`(call + raise + jam) * combos / 1326`)が `UTG` 約11-13% から `BTN` 約41-46% まで厳密に単調増加し、`SB` がリンプ(`call > 0`)＋レイズの混合戦略を持つこと。
+* **非BTN・非BBの3Bet-or-Fold構造 (`UTG+1`, `UTG+2`, `LJ`, `HJ`, `CO`, `SB`)**:
+  * 後ろにアクションが残る席の `DEF` ではフラットコール(`call`)比率が全参加重みの `35%以下` に抑制され、`BTN DEF` と `BB DEF` だけが広いフラットコールレンジとノーキャップトラップコール(`AA/KK`)を持つことをアサートする。

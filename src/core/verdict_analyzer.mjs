@@ -25,10 +25,7 @@ function comboToLabel(c1, c2) {
 }
 
 function summarizeGroup(map, limit = 6) {
-  return [...map.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, limit)
-    .map(([label, cnt]) => `${label}(${cnt})`);
+  return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([lbl, cnt]) => `${lbl}(${cnt})`);
 }
 
 function buildCoachingSteps({ betRatio, reqEq, eq, winCombos, loseCombos, bestAction, actionList }) {
@@ -36,7 +33,6 @@ function buildCoachingSteps({ betRatio, reqEq, eq, winCombos, loseCombos, bestAc
   const reqStr = (reqEq * 100).toFixed(1);
   const eqStr = (eq * 100).toFixed(1);
   const step1 = `1. オッズ基準: 相手の${betPct}%ベットに対する必要勝率は ${reqStr}% です。`;
-
   const step2 = winCombos === 0
     ? `2. レンジ対決: 到達レンジ内に勝てる相手が 0コンボ（負け ${loseCombos}コンボ）のため、勝率は 0.0% です。`
     : `2. レンジ対決: 到達レンジ内の勝てる相手 ${winCombos}コンボ vs 負ける相手 ${loseCombos}コンボで、勝率は ${eqStr}% です。`;
@@ -51,6 +47,14 @@ function buildCoachingSteps({ betRatio, reqEq, eq, winCombos, loseCombos, bestAc
     step3 = '3. 結論理由: 相手のコールレンジに対しても優位性(またはフォールド期待値)が高く、RAISE で最大EVを獲得できます。';
   }
   return Object.freeze([step1, step2, step3]);
+}
+
+function makeCellStyle(win, tie, lose) {
+  const total = win + tie + lose;
+  if (total <= 0) return 'background:#0f172a;color:#475569;';
+  const pWin = Math.round((win / total) * 100);
+  const pTie = pWin + Math.round((tie / total) * 100);
+  return `background:linear-gradient(to right,#16a34a 0% ${pWin}%,#eab308 ${pWin}% ${pTie}%,#dc2626 ${pTie}% 100%);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,0.8);`;
 }
 
 export function buildVerdictMatrix({ board, hero, villainRange }) {
@@ -73,7 +77,10 @@ export function buildVerdictMatrix({ board, hero, villainRange }) {
   }
   return Object.freeze(MATRIX_169.map((label, idx) => {
     const s = stats.get(label) || { win: 0, lose: 0, tie: 0 };
-    return Object.freeze({ idx, label, winCount: s.win, loseCount: s.lose, tieCount: s.tie });
+    return Object.freeze({
+      idx, label, winCount: s.win, loseCount: s.lose, tieCount: s.tie,
+      bgStyle: makeCellStyle(s.win, s.tie, s.lose)
+    });
   }));
 }
 
@@ -111,4 +118,3 @@ export function analyzeRiverVerdict({
     coachingSteps: buildCoachingSteps({ betRatio, reqEq, eq, winCombos, loseCombos, bestAction, actionList })
   });
 }
-

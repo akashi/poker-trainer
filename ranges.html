@@ -15,30 +15,38 @@
 
   <section class="guide-card">
     <div class="guide-title">1. アクティブレンジプロファイル &amp; 行動割合</div>
-    <div class="ctrl-grid">
+    <div class="ctrl-grid" style="grid-template-columns:1fr 1fr 1fr;gap:6px;">
       <div>
-        <label class="ctrl-label" for="sel-profile-list">使用中のプロファイル</label>
+        <label class="ctrl-label" for="sel-profile-list">プロファイル</label>
         <select id="sel-profile-list"></select>
       </div>
       <div>
-        <label class="ctrl-label" for="sel-range-view">編集対象 (席 / OR・DEF)</label>
+        <label class="ctrl-label" for="sel-range-view">席 / OR・DEF</label>
         <select id="sel-range-view">
-          <option value="UTG:OR" selected>UTG (OR - オープン)</option>
-          <option value="UTG+1:OR">UTG+1 (OR - オープン)</option>
-          <option value="UTG+2:OR">UTG+2 (OR - オープン)</option>
-          <option value="LJ:OR">LJ (OR - オープン)</option>
-          <option value="HJ:OR">HJ (OR - オープン)</option>
-          <option value="CO:OR">CO (OR - オープン)</option>
-          <option value="BTN:OR">BTN (OR - オープン)</option>
-          <option value="SB:OR">SB (OR - オープン)</option>
-          <option value="UTG+1:DEF">UTG+1 (DEF - ディフェンス)</option>
-          <option value="UTG+2:DEF">UTG+2 (DEF - ディフェンス)</option>
-          <option value="LJ:DEF">LJ (DEF - ディフェンス)</option>
-          <option value="HJ:DEF">HJ (DEF - ディフェンス)</option>
-          <option value="CO:DEF">CO (DEF - ディフェンス)</option>
-          <option value="BTN:DEF">BTN (DEF - ディフェンス)</option>
-          <option value="SB:DEF">SB (DEF - ディフェンス)</option>
-          <option value="BB:DEF">BB (DEF - ディフェンス)</option>
+          <option value="UTG:OR" selected>UTG (OR)</option>
+          <option value="UTG+1:OR">UTG+1 (OR)</option>
+          <option value="UTG+2:OR">UTG+2 (OR)</option>
+          <option value="LJ:OR">LJ (OR)</option>
+          <option value="HJ:OR">HJ (OR)</option>
+          <option value="CO:OR">CO (OR)</option>
+          <option value="BTN:OR">BTN (OR)</option>
+          <option value="SB:OR">SB (OR)</option>
+          <option value="UTG+1:DEF">UTG+1 (DEF)</option>
+          <option value="UTG+2:DEF">UTG+2 (DEF)</option>
+          <option value="LJ:DEF">LJ (DEF)</option>
+          <option value="HJ:DEF">HJ (DEF)</option>
+          <option value="CO:DEF">CO (DEF)</option>
+          <option value="BTN:DEF">BTN (DEF)</option>
+          <option value="SB:DEF">SB (DEF)</option>
+          <option value="BB:DEF">BB (DEF)</option>
+        </select>
+      </div>
+      <div>
+        <label class="ctrl-label" for="sel-range-stack">有効スタック</label>
+        <select id="sel-range-stack">
+          <option value="100" selected>100BB (ディープ)</option>
+          <option value="45">45BB (ミドル収縮)</option>
+          <option value="25">25BB (ショート収縮)</option>
         </select>
       </div>
     </div>
@@ -77,4 +85,3 @@
   <script type="module" src="./src/ranges_app.mjs"></script>
 </body>
 </html>
-

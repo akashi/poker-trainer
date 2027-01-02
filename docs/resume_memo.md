@@ -1,64 +1,51 @@
 # docs/resume_memo.md - 次回開発再開用・継続メモ (引き継ぎ書)
 
-本ファイルは次回スレッド開始時において、`PRINCIPAL.md` 第1条(メモリ喪失時の事前申告・補充原則)に基づき現在の合意事項・最新コード状態・Wasmエンジン仕様・次回タスクを100%復元するための引き継ぎ書である。
+本ファイルは次回スレッド開始時において、`PRINCIPAL.md` 第1条(メモリ喪失時の事前申告・補充原則)に基づき現在の合意事項・最新コード状態・次回タスクを100%復元するための引き継ぎ書である。
 
 ---
 
-## 1. 絶対遵守の最上位ルール (PRINCIPAL.md 全12条)
-* **第1条 (メモリ喪失時の事前申告・補充原則)**: スレッド切替・コンテキスト圧縮時は推測での編集・出力を一切禁止し、必ず最新コード(`project_bundle.txt`)の補充を依頼してから作業開始する。
-* **第2条 (単一パイプライン直結 & 手心補正禁止)**: 人間による手心 `if` 文・恣意的な勝率補正・レンジ無断削除を禁止し、Wasmソルバー出力(`equity`, `evs`, `strategy`)を単一パイプラインで直結する。
-* **第3条 (仕様先行 & テストファースト & 理論事実のOUTPUT検証義務)**: 形式チェックだけでなく、ポーカーのルール(9-Max行動順)・GTO単調性(`NIT < GTO < LAG`)・ハンド強度順(`Set > TopPair > SecondPair > Air`)・ブロッカー優位性をOUTPUTの真実として単体テストで検証する。
+## 1. 最上位規約 (`docs/PRINCIPAL.md` 全16条・削除厳禁)
+* **第1条 (メモリ喪失時の事前申告・補充原則)**: スレッド切替・コンテキスト圧縮時は推測での編集・出力を一切禁止し、必ず最新コード(`code_bundle.txt`)の補充を依頼してから作業開始する。
+* **第2条 (単一パイプライン直結 & 手心補正禁止)**: ロックした不変レンジをそのまま計算パイプラインへ入力し、人間による手心 `if` 文・恣意的な勝率補正を禁止する。
+* **第3条 (仕様先行 & テストファースト & 理論事実のOUTPUT検証義務)**: `仕様明確化(完了) -> 仕様書更新 -> テスト設計書更新 -> テストコード更新 -> 本体実装` の順序を厳守する。
 * **第4条 (1返信1ファイル全文出力 & 全ファイル150行以内)**: 1返信1ファイルのみ全文出力し、全自作ファイルを150行以内に収める。
-* **第12条 (ユーザー負荷最小化 & ラッパー利用監査テスト義務)**: 推測コードでユーザーに何度もコピペさせない(ワンショット完結)。Wasmラッパーの契約遵守(重み `0.0..=1.0`・デッドカード除外・確定解 `+15BB/-5BB/+5BB` 一致)を監査テストで保証する。
+* **第14条 (仕様の明確化ゲート)** / **第15条 (`keep-alive.txt` 生存確認と強制ストップ)** / **第16条 (SoA / TypedArray / GCゼロ原則)**。
 
 ---
 
-## 2. 現在の完了ステータス (全30テスト オールグリーン達成)
-* **単体テスト (`node --test tests/*.test.mjs`)**: **7スイート・全30テスト完全パス (`pass 30 / fail 0`, 約220ms)**。
-* **MTT 9-Max 100BB (12.5% BBアンティあり) 標準レンジ (`src/data/ranges_9max.json`)**:
-  * アンティ導入オッズに基づく `OR` / `DEF` 完備、およびカスタムプロファイル保存・切替・JSON入出力(`src/data/preflop_tables.mjs`, `ranges.html`, `src/ranges_app.mjs`)実装済み。
-* **Wasmソルバー統合 & ラッパー監査 (`src/core/wasm_codec.mjs`, `src/core/wasm_bridge.mjs`)**:
-  * `vendor/solver.js` (`GameManager`, Discounted CFR, `iterations = 80`) からエンジン直接出力の `equity` (`res[3 + 3*n0 + 2*nCur + handIdx]`) と全アクションEV(`FOLD`, `CALL`, `RAISE_2.2X`, `RAISE_3.0X`, `RAISE_ALLIN`)を抽出。
-* **ペアボード対応4層分類 & 納得感解説 (`src/core/tier_solver.mjs`, `src/core/verdict_analyzer.mjs`, `src/ui/trainer_view.mjs`)**:
-  * 結果画面に「EV損失(`evLoss`)」「全アクションEV＆均衡頻度比較」「勝てる相手コンボ vs 負ける相手コンボ具体名」「3ステップ日本語思考解説」を表示済み。
-* **50スポットバッチ生成ツール**: `tools/generate_spots.ps1` / `tools/generate_spots.mjs` 完備。
+## 2. 現在の完了ステータス (`poker-trainer` 全56テスト オールグリーン)
+1. **外部ルールJSON駆動によるGTO Wizard 9-Max MTT 100BB 全16レンジ正統化 (`docs/spec_gtow_ranges.md`)**:
+   * `src/data/range_tuning_rules.json` + `src/data/preflop_tables.mjs`: 原本16ファイルを破壊せず起動時にルールJSONを非破壊適用。全席の参加率単調増加(`UTG 11.1% < ... < BTN 42.6%`)および非BTN/非BBの3Bet-or-Fold構造(`callShare <= 35%`)を `tests/gtow_ranges.test.mjs` で検証済み。
+2. **有効スタック連動MTTレンジ収縮 & トラップ/リンプ保持 (`docs/spec_stack_shrink.md`)**:
+   * `src/core/stack_range_adjuster.mjs`: `60BB+` / `35-59BB` / `35BB未満` に応じローポケット(`22-55`)・低位SCを収縮(`25BB`の`UTG OR`はローポケット除外)しつつ、`AA/KK` トラップコール(`>= 15%`)および `SB` リンプ戦略を保持。
+3. **細胞レベル分割 & SoA/TypedArray高速化 & Wasm実効勝率一致**:
+   * `src/core/range_tier_classifier.mjs` (4層分類SoA配列分離) + `src/core/tier_solver.mjs` (トップレベルウォームアップ完備) により `3-way EV` 評価 `< 5ms` 基準を安定達成。
+   * `src/core/wasm_bridge.mjs` でWasmの `Call EV` からベットレンジに対する実効勝率を逆算し、`eq < reqEq` と `Call EV < 0` を100%一致させた。
+4. **メイン画面統合設定 & 4色デッキ & 13x13視覚統一 (`docs/spec_unified_settings.md`)**:
+   * `index.html` 上部パネルへ全8設定(`sel-stack`, `sel-stage`, `sel-range-prof` 含む)を集約。
+   * 4色デッキ(`s`黒 / `h`赤 / `d`青 / `c`緑)および結果タブ「3.相手13x13図」の比率 `linear-gradient` 表示を適用。
+   * `ranges.html` / `src/ranges_app.mjs` に有効スタック帯切替(`100BB / 45BB / 25BB`)を追加し、収縮後の13x13図を目視検証可能に統合。
 
 ---
 
-## 3. 次期開発の最優先要件 (ユーザー合意済み仕様)
-
-### 3.1 有効スタック連動の現実的MTTレンジ収縮 (インプライドオッズ反映)
-* 現状の100BB一律の広いレンジでは、インプライドオッズが効く投機的ハンド(ローポケット `22-55`・低位スーテッドコネクター `76s` 以下等)が浅いスタックでも残ってしまうため、**双方のスタックサイズ(`effStackBb = Math.min(heroBb, villainBb)`)に応じた現実的なレンジのぶつかり合い**を実装する。
-  * **ディープ (`60BB+`)**: インプライドオッズ大 -> `22+`, スーテッドコネクター含む広いレンジがぶつかる。
-  * **ミドル (`35-55BB`)**: インプライドオッズ低下 -> 投機的ローコネクター・極小ポケットが削られ、ブロッカー・トップペア重視へ収縮。
-  * **ショート (`15-30BB`)**: インプライドオッズ消滅 -> セットマイン・投機的ドローハンドが除外され、ハイカード・ブロッカー中心のタイトかつ高エクイティなレンジ同士でぶつかる。
-
-### 3.2 スマホ完全ノンスクロール (`100dvh`) x 高密度独自レイアウト
-* スマホ画面で **1ミリもスクロールさせない (`100dvh` 固定)** かつ、トレーニングの納得感を生む圧倒的情報量を両立させる。
-* **問題フェーズ**: ボード5枚・Hero手札(横並び省スペース)・ベット額＆必要勝率(`Req_EQ`)を常時1画面に収め、下部に大型3択ボタン(`FOLD / CALL / RAISE`)を配置。
-* **解説フェーズ (回答後)**: アクションボタン領域を非表示にしてその面積を丸ごと開放し、**親指ワンタップ切替の「3タブ高密度ダッシュボード」** へ切り替える。
-  * **タブ1 [EV比較 & 思考解説]**: 全アクションの `EV` ＆ `均衡頻度%` 比較 ＋ `EV損失` ＋ 3ステップ日本語解説。
-  * **タブ2 [勝敗ハンド & ベット内訳]**: `勝てる相手コンボ` vs `負ける相手コンボ` 具体名 ＋ 相手ベットレンジのナッツ/ブラフ構成比バー。
-  * **タブ3 [相手13x13レンジ図]**: そのスポットの相手到達レンジ169マスをインライン表示(緑マス＝自分が勝っている相手、赤マス＝自分が負けている相手で色分け)。
-
-### 3.3 フォーマット方針 (7MAXは不要)
-* プリフロップのレンジ暗記は他アプリでも学習可能なため、**`7MAX` はスコープから除外(不要)** とする。
-* **`9MAX` / `3MAX(FT)` / `2MAX(FT)`** と **両者スタック調整(`15BB..100BB`)** によるリバー実戦判断に特化する。
+## 3. 次回最優先タスク: 選択肢B (`dual-ai-qa` ローカルAPIブリッジ自律開発アプリ)
+* **仕様プロット**: `docs/dual_ai_qa_spec.md`
+* **目的**: 人間によるAIのメモリ補充・コピペ・テスト代行・バグ報告コストをゼロにするため、ブラウザUI ＋ Node.js `local_bridge.mjs` で Gemini API を直接叩き、**「最新コード自動添付 -> 静的検査(150行/5層/ASCII物理ゲート) -> 独立AIセカンドオピニオン監査 -> ローカル自動書込 -> `node --test` 自動実行 -> Git自動コミット」** を自律ループさせる専用コックピットを構築する。
 
 ---
 
-## 4. 次回スレッド開始時の手順 (PRINCIPAL.md 第1条準拠)
-次回スレッド開始時は、まず以下のPowerShellコマンドで最新の `project_bundle.txt` を生成して貼り付けてから作業を開始すること。
+## 4. 次回スレッド開始時の `code_bundle.txt` 生成コマンド
+`spots/*.json` を除外することで全ソース・仕様・テストが約55KB（1ファイル）に収まる。
 ```powershell
-$root = (Get-Location).Path
+\$root = (Get-Location).Path
+\$buf = [System.Text.StringBuilder]::new()
 Get-ChildItem -Recurse -File | Where-Object {
-    $_.FullName -notmatch '\\(\.git|\.vscode|node_modules)\\' -and
-    $_.Extension -notin @('.wasm', '.png', '.jpg', '.ico') -and
-    $_.Name -ne 'project_bundle.txt'
-} | ForEach-Object {
-    $rel = $_.FullName.Substring($root.Length + 1).Replace('\', '/')
-    "<FILE path=`"\$rel`">"
-    Get-Content $_.FullName -Raw -Encoding UTF8
-    "</FILE>`n"
-} | Out-File -FilePath project_bundle.txt -Encoding UTF8
+    \$_.FullName -notmatch '\\(\.git|\.vscode|node_modules|\.qa_backup|spots)\\' -and
+    \$_.Extension -notin @('.wasm', '.png', '.jpg', '.ico', '.ps1') -and
+    \$_.Name -notlike '*bundle*.txt'
+} | Sort-Object FullName | ForEach-Object {
+    \$rel = \(_.FullName.Substring(\)root.Length + 1).Replace('\', '/')
+    [void]\$buf.Append("<FILE path=`"$rel`">`n" + (Get-Content $_.FullName -Raw -Encoding UTF8) + "`n</FILE>`n`n")
+}
+\$buf.ToString() | Out-File -FilePath "code_bundle.txt" -Encoding UTF8
 ```

@@ -10,29 +10,41 @@
   <header>
     <span id="stats-bar" class="stats-badge">出題:0 | 正答:0%</span>
     <div class="header-links">
-      <a href="./tourney.html">[大会設計]</a>
-      <a href="./ranges.html">[レンジ]</a>
+      <a href="./tourney.html">[詳細設計]</a>
+      <a href="./ranges.html">[レンジ編集]</a>
       <a href="./guide.html">[辞書]</a>
-      <a href="#reset" id="link-reset">[リセット]</a>
+      <a href="#reset" id="link-reset" data-cmd="RESET">[リセット]</a>
     </div>
   </header>
 
   <details class="fold-panel" id="filter-panel">
-    <summary class="fold-summary">条件フィルタ (人数 / Hero / 相手 / テクスチャ / タイプ)</summary>
+    <summary class="fold-summary">出題＆スタック設定 (卓人数 / スタック / 進行 / 席 / レンジ)</summary>
     <div class="filter-grid">
-      <select id="sel-format" aria-label="テーブル人数">
+      <select id="sel-format" data-filter="1" aria-label="テーブル人数">
         <option value="9MAX" selected>卓: 9-Max</option>
         <option value="6MAX">卓: 6-Max (セミFT)</option>
         <option value="3MAX">卓: 3-Max (FT)</option>
         <option value="2MAX">卓: 2-Max (HU)</option>
       </select>
-      <select id="sel-profile" aria-label="相手タイプ(ノードロック)">
-        <option value="GTO_EQ" selected>タイプ: GTO均衡型</option>
-        <option value="NIT_PASSIVE">タイプ: 堅実・ブラフ過少</option>
-        <option value="LAG_AGGRO">タイプ: 攻撃・ブラフ過多</option>
-        <option value="STATION_MERGE">タイプ: コール過多・マージ</option>
+      <select id="sel-profile" data-filter="1" aria-label="相手タイプ(ノードロック)">
+        <option value="GTO_EQ" selected>相手: GTO均衡型</option>
+        <option value="NIT_PASSIVE">相手: 堅実・ブラフ過少</option>
+        <option value="LAG_AGGRO">相手: 攻撃・ブラフ過多</option>
+        <option value="STATION_MERGE">相手: コール過多・マージ</option>
       </select>
-      <select id="sel-hero" aria-label="Heroポジション">
+      <select id="sel-stack" data-filter="1" aria-label="有効スタック帯">
+        <option value="AUTO" selected>スタック: 自動(進行連動)</option>
+        <option value="75">スタック: 75BB (ディープ)</option>
+        <option value="45">スタック: 45BB (ミドル収縮)</option>
+        <option value="25">スタック: 25BB (ショート収縮)</option>
+      </select>
+      <select id="sel-stage" data-filter="1" aria-label="大会進行ステージ">
+        <option value="EARLY">進行: 序盤 (Avg 125BB)</option>
+        <option value="MID" selected>進行: 中盤 (Avg 50BB)</option>
+        <option value="BUBBLE">進行: バブル直前 (ICM圧大)</option>
+        <option value="FT">進行: FT終盤 (Avg 17BB)</option>
+      </select>
+      <select id="sel-hero" data-filter="1" aria-label="Heroポジション">
         <option value="ALL" selected>Hero: ランダム</option>
         <option value="UTG">Hero: UTG</option>
         <option value="UTG+1">Hero: UTG+1</option>
@@ -44,20 +56,20 @@
         <option value="SB">Hero: SB</option>
         <option value="BB">Hero: BB</option>
       </select>
-      <select id="sel-villain" aria-label="相手ポジション">
-        <option value="RANDOM" selected>相手: ランダム</option>
-        <option value="UTG">相手: UTG</option>
-        <option value="UTG+1">相手: UTG+1</option>
-        <option value="UTG+2">相手: UTG+2</option>
-        <option value="LJ">相手: LJ</option>
-        <option value="HJ">相手: HJ</option>
-        <option value="CO">相手: CO</option>
-        <option value="BTN">相手: BTN</option>
-        <option value="SB">相手: SB</option>
-        <option value="BB">相手: BB</option>
+      <select id="sel-villain" data-filter="1" aria-label="相手ポジション">
+        <option value="RANDOM" selected>相手席: ランダム</option>
+        <option value="UTG">相手席: UTG</option>
+        <option value="UTG+1">相手席: UTG+1</option>
+        <option value="UTG+2">相手席: UTG+2</option>
+        <option value="LJ">相手席: LJ</option>
+        <option value="HJ">相手席: HJ</option>
+        <option value="CO">相手席: CO</option>
+        <option value="BTN">相手席: BTN</option>
+        <option value="SB">相手席: SB</option>
+        <option value="BB">相手席: BB</option>
       </select>
-      <select id="sel-tex" aria-label="ボードテクスチャ" style="grid-column: span 2;">
-        <option value="ALL" selected>テクスチャ: 全7種ミックス</option>
+      <select id="sel-tex" data-filter="1" aria-label="ボードテクスチャ">
+        <option value="ALL" selected>盤面: 全7種ミックス</option>
         <option value="TEX_01">TEX_01: ドライ</option>
         <option value="TEX_02">TEX_02: フラッシュ完成</option>
         <option value="TEX_03">TEX_03: ストレート完成</option>
@@ -65,6 +77,9 @@
         <option value="TEX_05">TEX_05: ドロー全外れ</option>
         <option value="TEX_06">TEX_06: リバー逆転</option>
         <option value="TEX_07">TEX_07: 超ウェット</option>
+      </select>
+      <select id="sel-range-prof" data-filter="1" aria-label="使用レンジプロファイル">
+        <option value="default" selected>レンジ: デフォルト (100BB)</option>
       </select>
     </div>
   </details>
@@ -98,14 +113,14 @@
     <div class="bottom-block">
       <div id="action-area">
         <div class="btn-grid-3">
-          <button type="button" class="btn-fold" id="btn-fold">FOLD</button>
-          <button type="button" class="btn-call" id="btn-call">CALL</button>
-          <button type="button" class="btn-raise" id="btn-raise-toggle">RAISE</button>
+          <button type="button" class="btn-fold" id="btn-fold" data-cmd="ANSWER" data-val="FOLD">FOLD</button>
+          <button type="button" class="btn-call" id="btn-call" data-cmd="ANSWER" data-val="CALL">CALL</button>
+          <button type="button" class="btn-raise" id="btn-raise-toggle" data-cmd="TOGGLE_RAISE">RAISE</button>
         </div>
         <div id="raise-size-row" class="raise-grid hidden">
-          <button type="button" class="btn-rsize" data-rkey="RAISE_2.2X">2.2x</button>
-          <button type="button" class="btn-rsize" data-rkey="RAISE_3.0X">3.0x</button>
-          <button type="button" class="btn-rsize btn-jam" data-rkey="RAISE_ALLIN">ALL-IN</button>
+          <button type="button" class="btn-rsize" data-cmd="ANSWER" data-val="RAISE_2.2X">2.2x</button>
+          <button type="button" class="btn-rsize" data-cmd="ANSWER" data-val="RAISE_3.0X">3.0x</button>
+          <button type="button" class="btn-rsize btn-jam" data-cmd="ANSWER" data-val="RAISE_ALLIN">ALL-IN</button>
         </div>
       </div>
 
@@ -113,14 +128,14 @@
         <div id="judge-banner" class="judge-banner">CORRECT</div>
         <div id="eq-compare" class="eq-line"></div>
         <div class="tab-bar" role="tablist">
-          <button type="button" class="tab-btn active" data-tab="tab-ev">1.EV＆解説</button>
-          <button type="button" class="tab-btn" data-tab="tab-hands">2.勝敗＆内訳</button>
-          <button type="button" class="tab-btn" data-tab="tab-matrix">3.相手13x13図</button>
+          <button type="button" class="tab-btn active" data-cmd="TAB" data-val="tab-ev">1.EV＆解説</button>
+          <button type="button" class="tab-btn" data-cmd="TAB" data-val="tab-hands">2.勝敗＆内訳</button>
+          <button type="button" class="tab-btn" data-cmd="TAB" data-val="tab-matrix">3.相手13x13図</button>
         </div>
         <div id="tab-ev" class="tab-pane verdict-list"></div>
         <div id="tab-hands" class="tab-pane verdict-list hidden"></div>
         <div id="tab-matrix" class="tab-pane verdict-list hidden"></div>
-        <button type="button" class="btn-next" id="btn-next">NEXT (次の問題)</button>
+        <button type="button" class="btn-next" id="btn-next" data-cmd="NEXT">NEXT (次の問題)</button>
       </div>
     </div>
   </main>
@@ -128,5 +143,3 @@
   <script type="module" src="./src/app.mjs"></script>
 </body>
 </html>
-
-
